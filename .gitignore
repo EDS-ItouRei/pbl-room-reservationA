@@ -1,0 +1,6 @@
+/target/
+/.project
+/.classpath
+/.settings/
+/.env
+/src/main/resources/db-local.properties
