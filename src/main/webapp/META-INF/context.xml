@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context>
+    <Resource
+        name="jdbc/sakDb"
+        auth="Container"
+        type="javax.sql.DataSource"
+        factory="org.apache.tomcat.dbcp.dbcp2.BasicDataSourceFactory"
+        driverClassName="com.mysql.cj.jdbc.Driver"
+        url="jdbc:mysql://localhost:3306/sak?characterEncoding=UTF-8&amp;connectTimeout=5000&amp;socketTimeout=10000"
+        username="root"
+        password="Exeo_202611"
+        maxTotal="10"
+        maxIdle="5"
+        minIdle="2"
+        maxWaitMillis="10000" />
+</Context>
+ 
