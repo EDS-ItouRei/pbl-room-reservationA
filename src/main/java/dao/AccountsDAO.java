@@ -1,11 +1,14 @@
 package dao;
 
 import java.sql.Connection;
+<<<<<<< HEAD
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import model.Account;
+=======
+>>>>>>> d2803eb1294b82e735d3d9a2e706251adb9f751b
 
 public class AccountsDAO {
 
@@ -15,6 +18,7 @@ public class AccountsDAO {
 		this.conn = conn;
 	}
 
+<<<<<<< HEAD
 	public Account findByMail(String mail) throws SQLException {
 		String sql = """
 				SELECT account_id, name, password,role
@@ -36,4 +40,8 @@ public class AccountsDAO {
 		return null;
 
 	}
+=======
+	//
+	
+>>>>>>> d2803eb1294b82e735d3d9a2e706251adb9f751b
 }

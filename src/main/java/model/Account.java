@@ -37,7 +37,5 @@ public class Account {
 	public int getRole() {
 		return role;
 	}
-	
-	
 
 }
