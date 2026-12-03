@@ -30,7 +30,7 @@ public class Reservation {
 		this.note = note;
 	}
 
-	//gtter
+	//getter
 	public int getReservationId() {
 		return reservationId;
 	}
