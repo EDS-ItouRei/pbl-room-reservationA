@@ -7,6 +7,8 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+import model.Reservation;
+
 public class ReservationsDAO {
 
 	private Connection conn;
