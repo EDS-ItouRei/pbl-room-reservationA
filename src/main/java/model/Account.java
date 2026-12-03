@@ -6,13 +6,15 @@ public class Account {
 	private String name;
 	private String mail;
 	private String password;
+	private int role;
 
 	//コンストラクタ
-	public Account(int accountId, String name, String mail, String password) {
+	public Account(int accountId, String name, String mail, String password, int role) {
 		this.accountId = accountId;
 		this.name = name;
 		this.mail = mail;
 		this.password = password;
+		this.role = role;
 	}
 
 	//getter
@@ -31,5 +33,11 @@ public class Account {
 	public String getPassword() {
 		return password;
 	}
+
+	public int getRole() {
+		return role;
+	}
+	
+	
 
 }
