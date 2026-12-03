@@ -8,16 +8,16 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**
- * Servlet implementation class SampleServlet
+ * Servlet implementation class DashboardServlet
  */
-@WebServlet("/SampleServlet")
-public class SampleServlet extends HttpServlet {
+@WebServlet("/DashboardServlet")
+public class DashboardServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
        
     /**
      * @see HttpServlet#HttpServlet()
      */
-    public SampleServlet() {
+    public DashboardServlet() {
         super();
         // TODO Auto-generated constructor stub
     }
