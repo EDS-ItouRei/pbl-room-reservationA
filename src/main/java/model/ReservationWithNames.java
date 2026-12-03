@@ -6,24 +6,32 @@ import java.time.LocalTime;
 public class ReservationWithNames {
 
 	//属性
+	private int reservationId;
 	private LocalDate reservationDate;
 	private LocalTime startTime;
 	private LocalTime endTime;
-	private String roomName;
 	private int attendees;
 	private String purpose;
+	private int accountId;
+	private String roomName;
 	private String name;
 
 	//コンストラクタ
-	public ReservationWithNames(LocalDate reservationDate, LocalTime startTime, LocalTime endTime,
-			String roomName, int attendees, String purpose, String name) {
+	public ReservationWithNames(int reservationId, LocalDate reservationDate, LocalTime startTime, LocalTime endTime,
+			int attendees, String purpose, int accountId, String roomName, String name) {
+		this.reservationId = reservationId;
 		this.reservationDate = reservationDate;
 		this.startTime = startTime;
 		this.endTime = endTime;
-		this.roomName = roomName;
 		this.attendees = attendees;
 		this.purpose = purpose;
+		this.accountId = accountId;
+		this.roomName = roomName;
 		this.name = name;
+	}
+
+	public int getReservationId() {
+		return reservationId;
 	}
 
 	public LocalDate getReservationDate() {
@@ -38,16 +46,20 @@ public class ReservationWithNames {
 		return endTime;
 	}
 
-	public String getRoomName() {
-		return roomName;
-	}
-
 	public int getAttendees() {
 		return attendees;
 	}
 
 	public String getPurpose() {
 		return purpose;
+	}
+
+	public int getAccountId() {
+		return accountId;
+	}
+
+	public String getRoomName() {
+		return roomName;
 	}
 
 	public String getName() {

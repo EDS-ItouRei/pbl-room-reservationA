@@ -24,38 +24,71 @@ public class ReservationsDAO {
 	//利用日(from)
 	//利用日(to)
 	//予約者
-	public List<ReservationWithNames> S0020Search(String roomName, LocalDate startDay,
-			LocalDate endDay, String reservationName) throws SQLException {
 
-		String sql = "select re.reservation_date, re.start_time, re.end_time,"
-				+ " ro.room_name, re.attendees, re.purpose,"
-				+ " a.name from reservations as re join rooms as ro on re.room_id = ro.room_id"
-				+ " join accounts as a on re.account_id = a.account_id"
-				+ " where ro.room_name = ? and re.reservation_date between ? and ? and a.name = ?"
-				+ " order by re.reservation_date asc, re.start_time asc";
+	//引数の条件は、入力した内容のみという事なので、分岐の＋－がある！
+	public List<ReservationWithNames> S0020Search(int roomId, LocalDate startDay,
+			LocalDate endDay, int accountId) throws SQLException {
+
+		StringBuilder sql = new StringBuilder();
+
+		sql.append("SELECT"
+				+ " r.reservation_id, r.reservation_date, r.start_time, r.end_time,"
+				+ " r.attendees, r.purpose, r.account_id, rm.room_name, a.name"
+				+ " AS"
+				+ " account_name"
+				+ " FROM"
+				+ " reservations r"
+				+ " JOIN"
+				+ " rooms rm"
+				+ " ON"
+				+ " r.room_id = rm.room_id"
+				+ " JOIN"
+				+ " accounts a "
+				+ " ON"
+				+ " r.account_id = a.account_id"
+				+ " WHERE"
+				+ " 1 = 1"
+				+ " ORDER"
+				+ " BY"
+				+ " r.reservation_date, r.start_time");
+
+		//入力されている内容だけ条件を追加させていく！
+		if (roomId != 0) {
+			sql.append(" and r.room_id = ?");
+		}
+
+		if (startDay != null) {
+			sql.append("");
+		}
+		
+		if(endDay != null) {
+			sql.append("");
+		}
+		
+		if() {
+			sql.append();
+		}
 
 		List<ReservationWithNames> reservationList = new ArrayList<>();
 
-		try (PreparedStatement ps = conn.prepareStatement(sql)) {
-			ps.setString(1, roomName);
-			ps.setObject(2, startDay);
-			ps.setObject(3, endDay);
-			ps.setString(4, reservationName);
+		try (PreparedStatement ps = conn.prepareStatement(sql);
+				ResultSet rs = ps.executeQuery()) {
 
-			try (ResultSet rs = ps.executeQuery()) {
-				while (rs.next()) {
+			while (rs.next()) {
 
-					reservationList.add(new ReservationWithNames(
-							rs.getObject("reservation_date", LocalDate.class),
-							rs.getObject("start_time", LocalTime.class),
-							rs.getObject("end_time", LocalTime.class),
-							rs.getString("room_name"), rs.getInt("attendees"), rs.getString("purpose"),
-							rs.getString("name")));
-				}
+				reservationList.add(new ReservationWithNames(
+						rs.getInt("reservation_id"),
+						rs.getObject("reservation_date", LocalDate.class),
+						rs.getObject("start_time", LocalTime.class),
+						rs.getObject("end_time", LocalTime.class),
+						rs.getInt("attendees"),
+						rs.getString("purpose"),
+						rs.getInt("account_id"),
+						rs.getString("room_name"),
+						rs.getString("account_name")));
 			}
 		}
 		return reservationList;
-
 	}
 
 }
