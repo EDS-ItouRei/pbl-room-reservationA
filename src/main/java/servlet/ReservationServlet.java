@@ -35,7 +35,11 @@ public class ReservationServlet extends HttpServlet {
 
 		//actionの初期値を設定する
 		String action = request.getParameter("action");
-
+		
+		if (action == null) {
+			action = "";
+		}
+		
 		//この部分のactionは、new(新規登録）S0010
 		switch (action) {
 
