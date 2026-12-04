@@ -1,8 +1,6 @@
 package servlet;
 
 import java.io.IOException;
-import java.sql.SQLException;
-import java.time.LocalDate;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -13,8 +11,6 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
-import service.ReservationService;
 
 @WebServlet("/reservations")
 public class ReservationServlet extends HttpServlet {
@@ -43,69 +39,61 @@ public class ReservationServlet extends HttpServlet {
 		//この部分のactionは、new(新規登録）S0010
 		switch (action) {
 
-		case "new":
-			//処理
-			return;
+		case "new" -> showNew(request, response);
 
-		//この部分のactionは、検索結果S002に飛ぶための部分！
-		case "search":
-			request.getRequestDispatcher("/WEB-INF/views/S0020search.jsp").forward(request, response);
-			return;
+		case "search" -> showSearch(request, response);
 
-		//actionの分岐先は、（S0021)の検索結果画面に遷移させる部分！
-		case "list":
+		case "list" -> showList(request, response);
 
-			//入力された値を受け取る！
-			String roomName = request.getParameter("roomName");
-			String startDateStr = request.getParameter("startDate");
-			String endDateStr = request.getParameter("endDate");
-			String name = request.getParameter("name");
+		case "detail" -> showDetail(request, response);
 
-			//次は日チェックを行い、エラー制約をつける！
-			//日程範囲を扱えるようにするため、初期化を行う
-			LocalDate startDate = LocalDate.parse(startDateStr);
-			LocalDate endDate = LocalDate.parse(endDateStr);
+		case "edit" -> showEdit(request, response);
 
-			//全ての項目が入力され、整合性を保つ場合！
-			if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
-				request.setAttribute("", "");
-				request.getRequestDispatcher("").forward(request, response);
-				return;
-			}
+		case "delConfirm" -> showDelConfirm(request, response);
 
-			try {
-				//S0020～S0021に該当するサービスの呼び出しを行う
-				ReservationService rs = new ReservationService(dataSource);
-
-				//該当するメソッドを呼び出す！-ちなみにrservationWithNames型を呼び出す！
-				//リストの呼び出す名前は、リスト元の名前と同じ名前にする！
-
-				//これの結果をrequst.Dispatcherして、結果画面に遷移する！
-
-				request.getRequestDispatcher("/WEB-INF/views/S0021list.jsp").forward(request, response);
-				return;
-
-			} catch (SQLException e) {
-				throw new ServletException(e);
-			}
-
-		case "detail":
-			//処理
-			return;
-
-		case "edit":
-			//処理
-			return;
-
-		case "delConfirm":
-			//処理
-			return;
-
-		//どの処理にも該当しない
-		default:
-			break;
+		default -> showSearch(request, response);
 
 		}
+	}
+
+	//S0010（予約登録）
+	private void showNew(HttpServletRequest request,
+			HttpServletResponse reponse) throws ServletException, IOException {
+		//処理
+
+	}
+
+	// S0020 検索画面に遷移
+	private void showSearch(HttpServletRequest request,
+			HttpServletResponse response)
+			throws ServletException, IOException {
+
+		request.getRequestDispatcher("/WEB-INF/views/S0020search.jsp")
+				.forward(request, response);
+	}
+
+	//S0021 予約検索結果一覧
+	private void showList(HttpServletRequest request,
+			HttpServletResponse response)
+			throws ServletException, IOException {
+	}
+
+	//S0022 予約詳細
+	private void showDetail(HttpServletRequest request,
+			HttpServletResponse response) throws ServletException, IOException {
+		//処理
+	}
+
+	//S0023
+	private void showEdit(HttpServletRequest request,
+			HttpServletResponse response) throws ServletException, IOException {
+		//処理
+	}
+
+	//S0025
+	private void showDelConfirm(HttpServletRequest request,
+			HttpServletResponse response) throws ServletException, IOException {
+		//処理
 
 	}
 
@@ -118,40 +106,68 @@ public class ReservationServlet extends HttpServlet {
 
 		switch (action) {
 
-		case "newConfirm":
-			//S0011-
-			return;
+		// S0011 新規登録確認
+		case "newConfirm" -> showNewConfirm(request, response);
 
-		case "insert":
-			//S0011
-			return;
+		// S0011 新規登録処理
+		case "insert" -> insert(request, response);
 
-		case "newBack":
-			//S0011
-			return;
+		// S0011 新規登録画面へ戻る
+		case "newBack" -> showNewBack(request, response);
 
-		case "editConfirm":
-			//S0024
-			return;
+		// S0024 編集確認
+		case "editConfirm" -> showEditConfirm(request, response);
 
-		case "update":
-			//S0024
-			return;
+		// S0024 更新処理
+		case "update" -> update(request, response);
 
-		case "editBack":
-			//S0024
-			return;
+		// S0024 編集画面へ戻る
+		case "editBack" -> showEditBack(request, response);
 
-		case "delete":
-			//S0025
-			return;
+		// S0025 削除処理
+		case "delete" -> delete(request, response);
 
-		default:
-			break;
+		// どのactionにも該当しない場合
+		default -> {
+			// 必要に応じてエラー処理や画面遷移
+		}
 
 		}
 
-		request.getRequestDispatcher("").forward(request, response);
+	}
+
+	private void showNewConfirm(HttpServletRequest request,
+			HttpServletResponse response) throws ServletException, IOException {
+		//		処理
+	}
+
+	private void insert(HttpServletRequest request,
+			HttpServletResponse response) throws ServletException, IOException {
+
+	}
+
+	private void showNewBack(HttpServletRequest request,
+			HttpServletResponse response) throws ServletException, IOException {
+
+	}
+
+	private void showEditConfirm(HttpServletRequest request,
+			HttpServletResponse response) throws ServletException, IOException {
+
+	}
+
+	private void update(HttpServletRequest request,
+			HttpServletResponse response) throws ServletException, IOException {
+
+	}
+
+	private void showEditBack(HttpServletRequest request,
+			HttpServletResponse response) throws ServletException, IOException {
+
+	}
+
+	private void delete(HttpServletRequest request,
+			HttpServletResponse response) throws ServletException, IOException {
 
 	}
 
