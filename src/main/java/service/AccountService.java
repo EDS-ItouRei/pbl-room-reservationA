@@ -7,7 +7,6 @@ import java.util.List;
 import javax.sql.DataSource;
 
 import dao.AccountsDAO;
-import dao.ReservationsDAO;
 import model.Account;
 
 public class AccountService {
@@ -136,16 +135,7 @@ public class AccountService {
 		}
 	}
 
-	// ========================================
-	// S0044：予約があるか（あれば削除不可）
-	// ========================================
-	public boolean hasReservations(int accountId)
-			throws SQLException {
-		try (Connection conn = ds.getConnection()) {
-			ReservationsDAO dao = new ReservationsDAO(conn);
-			return dao.countByAccount(accountId) > 0;
-		}
-	}
+
 
 	// ========================================
 	// S0044：アカウント削除
