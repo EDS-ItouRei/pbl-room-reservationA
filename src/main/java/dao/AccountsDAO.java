@@ -38,8 +38,21 @@ public class AccountsDAO {
 
 	// S0020 予約者プルダウン
 	public List<Account> findAll() throws SQLException {
-		// TODO
-		return new ArrayList<>();
+
+		String sql = "select * from accounts order by account_id asc";
+
+		List<Account> list = new ArrayList<>();
+
+		try (PreparedStatement ps = conn.prepareStatement(sql);
+				ResultSet rs = ps.executeQuery()) {
+			while (rs.next()) {
+				list.add(new Account(rs.getInt("account_id"), rs.getString("name"),
+						rs.getString("mail"), rs.getString("password"), rs.getInt("role")));
+			}
+		}
+
+		return list;
+
 	}
 
 	// S0040 アカウント検索

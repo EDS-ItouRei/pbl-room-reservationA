@@ -1,6 +1,8 @@
 package dao;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,8 +20,17 @@ public class RoomsDAO {
 	// S0010・S0020・S0023 会議室一覧取得
 	public List<Room> findAll() throws SQLException {
 
-		// TODO
-		return new ArrayList<>();
+		String sql = "select * from rooms order by room_id asc";
+		List<Room> list = new ArrayList<>();
+
+		try (PreparedStatement ps = conn.prepareStatement(sql);
+				ResultSet rs = ps.executeQuery()) {
+			while (rs.next()) {
+				list.add(new Room(rs.getInt(""), rs.getString(""),
+						rs.getInt(""), rs.getString(""), rs.getInt("")));
+			}
+		}
+		return list;
 	}
 
 	// S0010・S0023 会議室ID検索
