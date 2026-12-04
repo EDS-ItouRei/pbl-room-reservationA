@@ -29,7 +29,7 @@ public class ReservationService {
 			ReservationsDAO dao = new ReservationsDAO(conn);
 
 			//returnしてあげる！
-			return dao.S0020Search(roomId, startDay, endDay, accountId);
+			return dao.search(roomId, startDay, endDay, accountId);
 		}
 	}
 
