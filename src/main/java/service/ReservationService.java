@@ -8,9 +8,13 @@ import java.util.List;
 
 import javax.sql.DataSource;
 
+import dao.AccountsDAO;
 import dao.ReservationsDAO;
+import dao.RoomsDAO;
+import model.Account;
 import model.Reservation;
 import model.ReservationWithNames;
+import model.Room;
 
 public class ReservationService {
 
@@ -112,6 +116,27 @@ public class ReservationService {
 		try (Connection conn = dataSource.getConnection()) {
 			ReservationsDAO dao = new ReservationsDAO(conn);
 			return dao.countByAccount(accountId);
+		}
+	}
+
+	//S0010・S0020・S0023 会議室プルダウン
+	public List<Room> findAllRooms() throws SQLException {
+		try (Connection conn = dataSource.getConnection()) {
+			return new RoomsDAO(conn).findAll();
+		}
+	}
+
+	//S0020 予約者プルダウン
+	public List<Account> findAllAccounts() throws SQLException {
+		try (Connection conn = dataSource.getConnection()) {
+			return new AccountsDAO(conn).findAll();
+		}
+	}
+
+	//S0011・S0024 会議室の存在確認・定員チェック
+	public Room findRoomById(int roomId) throws SQLException {
+		try (Connection conn = dataSource.getConnection()) {
+			return new RoomsDAO(conn).findById(roomId);
 		}
 	}
 
