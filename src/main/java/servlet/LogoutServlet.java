@@ -16,7 +16,7 @@ public class LogoutServlet extends HttpServlet {
 		throws ServletException, IOException{
 		
 		request.getSession().invalidate();
-		response.sendRedirect(request.getContextPath()+"/C0010.jsp");
+		response.sendRedirect(request.getContextPath()+"/login.jsp");
 		
 		
 	}
