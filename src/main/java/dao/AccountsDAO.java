@@ -74,7 +74,25 @@ public class AccountsDAO {
 	// S0030 メールアドレス重複チェック
 	public int countByMail(String mail) throws SQLException {
 
-		// TODO
+		String sql = "SELECT COUNT(*) FROM accounts WHERE mail = ?";
+
+		// try-with-resources処理:処理を終えたら自動的に接続プールをclose
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+			// SQLインジェクション対策
+			ps.setString(1, mail);
+
+			// SQLを実行・実行結果をResultSetに格納
+			try (ResultSet rs = ps.executeQuery()) {
+
+				//
+				if (rs.next()) {
+					return rs.getInt(1);
+				}
+			}
+		}
+
+		//なんらかの理由でrsに行が存在しない場合、0を返す
 		return 0;
 	}
 
@@ -113,10 +131,22 @@ public class AccountsDAO {
 		
 	}
 
-	// S0031 アカウント登録
-	public void insert(Account account) throws SQLException {
+	// S0031: アカウント登録処理
+	public int insert(Account account) throws SQLException {
 
-		// TODO
+		String sql = "INSERT INTO accounts "
+				+ "(name, mail, password, role) "
+				+ "VALUES (?, ?, ?, ?)";
+
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+			ps.setString(1, account.getName());
+			ps.setString(2, account.getMail());
+			ps.setString(3, account.getPassword());
+			ps.setInt(4, account.getRole());
+
+			return ps.executeUpdate();
+		}
 	}
 
 	// S0043 アカウント更新（パスワード変更なし）
