@@ -1,19 +1,19 @@
 package dao;
-
+ 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import model.Account;
-
+ 
 public class AccountsDAO {
 	private final Connection conn;
-
+ 
 	public AccountsDAO(Connection conn) {
 		this.conn = conn;
 	}
-
+ 
 	// C0010 ログイン用（今村さん）
 	public Account findByMail(String mail) throws SQLException {
 		String sql = """
@@ -33,7 +33,7 @@ public class AccountsDAO {
 		}
 		return null;
 	}
-
+ 
 	// アカウント編集用（ニコラス）
 	// 修正点: SELECT に password を追加（無いと getString("password") で SQLException）
 	public Account findById(int id) throws SQLException {
@@ -55,3 +55,4 @@ public class AccountsDAO {
 		return null;
 	}
 }
+ 
