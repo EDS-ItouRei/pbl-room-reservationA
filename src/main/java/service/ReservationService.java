@@ -3,11 +3,13 @@ package service;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 import javax.sql.DataSource;
 
 import dao.ReservationsDAO;
+import model.Reservation;
 import model.ReservationWithNames;
 
 public class ReservationService {
@@ -30,6 +32,86 @@ public class ReservationService {
 
 			//returnしてあげる！
 			return dao.search(roomId, startDay, endDay, accountId);
+		}
+	}
+
+	//C0020 自分の今後の予約一覧
+	public List<ReservationWithNames> getUpcomingReservations(int accountId) throws SQLException {
+		try (Connection conn = dataSource.getConnection()) {
+			ReservationsDAO dao = new ReservationsDAO(conn);
+
+			return dao.findUpcomingByAccount(accountId);
+		}
+	}
+
+	// S0022 予約詳細取得
+	public ReservationWithNames getReservationDetail(int id) throws SQLException {
+
+		try (Connection conn = dataSource.getConnection()) {
+			ReservationsDAO dao = new ReservationsDAO(conn);
+
+			return dao.findById(id);
+		}
+
+	}
+
+	// S0022～S0025 予約者ID取得
+	public Integer checkOwner(int id) throws SQLException {
+		try (Connection conn = dataSource.getConnection()) {
+			ReservationsDAO dao = new ReservationsDAO(conn);
+
+			return dao.findOwnerId(id);
+		}
+	}
+
+	// S0010 予約重複チェック
+	public int isOverlapping(int roomId, LocalDate date, LocalTime start, LocalTime end) throws SQLException {
+		try (Connection conn = dataSource.getConnection()) {
+			ReservationsDAO dao = new ReservationsDAO(conn);
+
+			return dao.countOverlap(roomId, date, start, end);
+		}
+	}
+
+	// S0023 予約重複チェック（自分の予約を除外）
+	public int isOverlappingExcept(int id, int roomId, LocalDate date, LocalTime start, LocalTime end)
+			throws SQLException {
+		try (Connection conn = dataSource.getConnection()) {
+			ReservationsDAO dao = new ReservationsDAO(conn);
+
+			return dao.countOverlapExcept(id, roomId, date, start, end);
+		}
+	}
+
+	// S0011 予約登録
+	public void registerReservation(Reservation reservation) throws SQLException {
+		try (Connection conn = dataSource.getConnection()) {
+			ReservationsDAO dao = new ReservationsDAO(conn);
+			dao.insert(reservation);
+		}
+	}
+
+	// S0024 予約更新
+	public void updateReservation(Reservation reservation) throws SQLException {
+		try (Connection conn = dataSource.getConnection()) {
+			ReservationsDAO dao = new ReservationsDAO(conn);
+			dao.update(reservation);
+		}
+	}
+
+	// S0025 予約削除
+	public void deleteReservation(int id) throws SQLException {
+		try (Connection conn = dataSource.getConnection()) {
+			ReservationsDAO dao = new ReservationsDAO(conn);
+			dao.delete(id);
+		}
+	}
+
+	// S0044 アカウントに紐づく予約件数
+	public int hasReservations(int accountId) throws SQLException {
+		try (Connection conn = dataSource.getConnection()) {
+			ReservationsDAO dao = new ReservationsDAO(conn);
+			return dao.countByAccount(accountId);
 		}
 	}
 
