@@ -41,16 +41,19 @@ public class ReservationServlet extends HttpServlet {
 		String action = request.getParameter("action");
 
 		//この部分のactionは、new(新規登録）S0010
-		if ("new".equals(action)) {
+		switch (action) {
 
-		}
+		case "new":
+			//処理
+			return;
+
 		//この部分のactionは、検索結果S002に飛ぶための部分！
-		else if ("search".equals(action)) {
+		case "search":
 			request.getRequestDispatcher("/WEB-INF/views/S0020search.jsp").forward(request, response);
 			return;
 
-			//actionの分岐先は、（S0021)の検索結果画面に遷移させる部分！
-		} else if ("lists".equals(action)) {
+		//actionの分岐先は、（S0021)の検索結果画面に遷移させる部分！
+		case "list":
 
 			//入力された値を受け取る！
 			String roomName = request.getParameter("roomName");
@@ -86,6 +89,22 @@ public class ReservationServlet extends HttpServlet {
 				throw new ServletException(e);
 			}
 
+		case "detail":
+			//処理
+			return;
+
+		case "edit":
+			//処理
+			return;
+
+		case "delConfirm":
+			//処理
+			return;
+
+		//どの処理にも該当しない
+		default:
+			break;
+
 		}
 
 	}
@@ -97,21 +116,38 @@ public class ReservationServlet extends HttpServlet {
 		//Postもactionの初期化を行う必要がある！
 		String action = request.getParameter("action");
 
-		//action(S0011)挿入のパラメータ
-		if ("newConfirm".equals(action)) {
+		switch (action) {
 
-			return;
-			//actionの分岐(S0011のOK)	
-		} else if ("insert".equals(action)) {
-
-			return;
-			//actionの分岐先(S0011のキャンセル)
-		} else if ("newBack".equals(action)) {
-
+		case "newConfirm":
+			//S0011-
 			return;
 
-			//actioの分岐先(ごめん、みんな入れて！)
-		} else if ("".equals(action)) {
+		case "insert":
+			//S0011
+			return;
+
+		case "newBack":
+			//S0011
+			return;
+
+		case "editConfirm":
+			//S0024
+			return;
+
+		case "update":
+			//S0024
+			return;
+
+		case "editBack":
+			//S0024
+			return;
+
+		case "delete":
+			//S0025
+			return;
+
+		default:
+			break;
 
 		}
 
