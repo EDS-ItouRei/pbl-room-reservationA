@@ -9,6 +9,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import model.Reservation;
 import model.ReservationWithNames;
 
 public class ReservationsDAO {
@@ -26,7 +27,7 @@ public class ReservationsDAO {
 	//予約者
 
 	//引数の条件は、入力した内容のみという事なので、分岐の＋－がある！
-	public List<ReservationWithNames> S0020Search(int roomId, LocalDate startDay,
+	public List<ReservationWithNames> search(int roomId, LocalDate startDay,
 			LocalDate endDay, int accountId) throws SQLException {
 
 		StringBuilder sql = new StringBuilder();
@@ -111,69 +112,79 @@ public class ReservationsDAO {
 		return reservationList;
 	}
 
-}
+	// C0020 自分の今後の予約一覧
+	public List<ReservationWithNames> findUpcomingByAccount(int accountId)
+			throws SQLException {
 
-//メモ
-// 入力されている検索条件だけ追加
-//if (roomId != 0) {
-//    sql.append("AND r.room_id = ? ");
-//}
-//
-//if (startDay != null) {
-//    sql.append("AND r.reservation_date >= ? ");
-//}
-//
-//if (endDay != null) {
-//    sql.append("AND r.reservation_date <= ? ");
-//}
-//
-//if (accountId != 0) {
-//    sql.append("AND r.account_id = ? ");
-//}
-//
-//sql.append("ORDER BY r.reservation_date, r.start_time");
-//
-//List<ReservationWithNames> reservationList = new ArrayList<>();
-//
-//// PreparedStatementを使用
-//try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
-//
-//    int index = 1;
-//
-//    // SQLの「?」に値を設定
-//    if (roomId != 0) {
-//        ps.setInt(index++, roomId);
-//    }
-//
-//    if (startDay != null) {
-//        ps.setObject(index++, startDay);
-//    }
-//
-//    if (endDay != null) {
-//        ps.setObject(index++, endDay);
-//    }
-//
-//    if (accountId != 0) {
-//        ps.setInt(index++, accountId);
-//    }
-//
-//    try (ResultSet rs = ps.executeQuery()) {
-//
-//        while (rs.next()) {
-//
-//            reservationList.add(new ReservationWithNames(
-//                    rs.getInt("reservation_id"),
-//                    rs.getObject("reservation_date", LocalDate.class),
-//                    rs.getObject("start_time", LocalTime.class),
-//                    rs.getObject("end_time", LocalTime.class),
-//                    rs.getInt("attendees"),
-//                    rs.getString("purpose"),
-//                    rs.getInt("account_id"),
-//                    rs.getString("room_name"),
-//                    rs.getString("account_name")
-//            ));
-//        }
-//    }
-//}
-//
-//return reservationList;
+		// TODO
+		return new ArrayList<>();
+	}
+
+	// S0022 予約詳細取得
+	public ReservationWithNames findById(int id)
+			throws SQLException {
+
+		// TODO
+		return null;
+	}
+
+	// S0022～S0025 予約者ID取得
+	public Integer findOwnerId(int id)
+			throws SQLException {
+
+		// TODO
+		return null;
+	}
+
+	// S0010 予約重複チェック
+	public int countOverlap(
+			int roomId,
+			LocalDate date,
+			LocalTime start,
+			LocalTime end) throws SQLException {
+
+		// TODO
+		return 0;
+	}
+
+	// S0023 予約重複チェック（自分の予約を除外）
+	public int countOverlapExcept(
+			int id,
+			int roomId,
+			LocalDate date,
+			LocalTime start,
+			LocalTime end) throws SQLException {
+
+		// TODO
+		return 0;
+	}
+
+	// S0011 予約登録
+	public void insert(Reservation reservation)
+			throws SQLException {
+
+		// TODO
+	}
+
+	// S0024 予約更新
+	public void update(Reservation reservation)
+			throws SQLException {
+
+		// TODO
+	}
+
+	// S0025 予約削除
+	public void delete(int id) throws SQLException {
+
+		// TODO
+	}
+
+	// S0044 アカウントに紐づく予約件数
+	public int countByAccount(int accountId)
+			throws SQLException {
+
+		// TODO
+		return 0;
+	}
+
+}
