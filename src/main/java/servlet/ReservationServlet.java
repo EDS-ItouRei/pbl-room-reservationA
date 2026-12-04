@@ -107,6 +107,9 @@ public class ReservationServlet extends HttpServlet {
 
 		//Postもactionの初期化を行う必要がある！
 		String action = request.getParameter("action");
+		if (action == null) {
+			action = "";
+		}
 
 		switch (action) {
 
