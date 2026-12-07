@@ -3,12 +3,10 @@ package service;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Map;
 
 import javax.sql.DataSource;
 
 import dao.AccountsDAO;
-import exception.ValidationException;
 import model.Account;
 
 public class AccountService {
@@ -41,27 +39,6 @@ public class AccountService {
 			return dao.countByMail(mail) > 0;
 		}
 	}
-
-    // ========================================
-    // S0030 → S0031：入力チェック（確認画面へ進む前）
-    // ========================================
-
-	public void validateRegistration(String name, String mail,
-            String password, String confirmPassword, String roleStr)
-            throws SQLException, ValidationException {
-
-        try (Connection conn = ds.getConnection()) {
-            AccountsDAO dao = new AccountsDAO(conn);
-
-            Map<String, String> errors =
-                    checkRegistration(dao, name, mail, password, confirmPassword, roleStr);
-
-            if (!errors.isEmpty()) {
-                throw new ValidationException(errors);
-            }
-        }
-    }
-	
 	
 	// ========================================
 	// S0031：アカウント登録
