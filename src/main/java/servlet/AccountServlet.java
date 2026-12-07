@@ -1,6 +1,9 @@
 package servlet;
 
 import java.io.IOException;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -13,7 +16,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import exception.ValidationException;
 import model.Account;
+import service.AccountService;
 
 @WebServlet("/accounts")
 public class AccountServlet extends HttpServlet {
@@ -131,32 +136,140 @@ public class AccountServlet extends HttpServlet {
 		}
 	}
 
-	//★追加:S0031 アカウント登録確認（S0030の入力チェック）
+	//追加:S0031 アカウント登録確認（S0030の入力チェック）
 	private void showNewConfirm(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
 		//処理
-		request.getRequestDispatcher("/WEB-INF/views/S0031formConfirm.jsp")
-				.forward(request, response);
-
+		// ① フォームの入力値を受け取る
 		String name = request.getParameter("name");
 		String mail = request.getParameter("mail");
 		String password = request.getParameter("password");
 		String passwordConfirm = request.getParameter("passwordConfirm");
 		String roleStr = request.getParameter("role");
 
+		// ② ValidationExceptionを使って入力チェック
+		ValidationException validator = new ValidationException();
+		List<String> errorList = validator.getValidate(name, mail, password, passwordConfirm, roleStr);
+
+		// ③メールアドレス重複チェック
+		try {
+			AccountService service = new AccountService(dataSource);
+			if (errorList.isEmpty() && service.isMailDuplicate(mail)) {
+				errorList.add("このメールアドレスは既に登録されています。");
+			}
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
+		
+		// ④ エラーが1つでもあればS0030へ戻す
+		if (!errorList.isEmpty()) {
+			request.setAttribute("errorList", errorList); // エラーメッセージ
+			request.setAttribute("name", name); // 入力値を戻す
+			request.setAttribute("mail", mail);
+			request.setAttribute("role", roleStr);
+			// パスワードは戻さない（空欄で再表示）
+			request.getRequestDispatcher("/WEB-INF/views/S0030form.jsp")
+					.forward(request, response);
+			return;
+		}
+
+		//roleの部分をInteger.ParseIntにしないといけない！
+		int role = Integer.parseInt(roleStr);
+
+		//sessionをしてあげないといけない！
+		HttpSession session = request.getSession();
+		//登録用のデータは、ログイン情報（role・nameなど）を上書きしないように、
+		//セッションにnew〜という名前で保存
+		session.setAttribute("newName", name);
+		session.setAttribute("newMail", mail);
+		session.setAttribute("newPassword", password);
+		session.setAttribute("newRole", role);
+		// エラーなし → S0031へ
+		request.getRequestDispatcher("/WEB-INF/views/S0031formConfirm.jsp")
+				.forward(request, response);
 	}
 
 	//S0031 OK
 	private void insert(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
-		//処理
+
+		// ① セッションを取得
+		HttpSession session = request.getSession();
+
+		// ② S0030で保存した値を取り出す（保存したときの型にキャスト）
+		String name = (String) session.getAttribute("newName");
+		String mail = (String) session.getAttribute("newMail");
+		String password = (String) session.getAttribute("newPassword");
+		Integer role = (Integer) session.getAttribute("newRole");
+
+		// ③ NULLチェック(問題があれば登録画面へ 例:URLに直接POSTされた等)
+		if (name == null || mail == null || password == null || role == null) {
+			response.sendRedirect(request.getContextPath() + "/accounts?action=new");
+			return;
+		}
+
+		try {
+			AccountService service = new AccountService(dataSource);
+
+			// ④ 登録直前の重複チェック
+			if (service.isMailDuplicate(mail)) {
+				removeNewAccount(session);
+
+				List<String> errorList = new ArrayList<>();
+				errorList.add("このメールアドレスは既に登録されています。");
+
+				request.setAttribute("errorList", errorList);
+				request.setAttribute("name", name);
+				request.setAttribute("mail", mail);
+				request.setAttribute("role", String.valueOf(role));
+				request.getRequestDispatcher("/WEB-INF/views/S0030form.jsp")
+						.forward(request, response);
+				return;
+			}
+
+			// ⑤ Accountにまとめて登録（account_idはAUTO_INCREMENTなので0）
+			Account account = new Account(0, name, mail, password, role);
+			service.register(account);
+			
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
+
+		// ⑥ 使い終わったデータをセッションから削除してダッシュボードへ
+		removeNewAccount(session);
 		response.sendRedirect(request.getContextPath() + "/dashboard");
+	}
+
+	// 登録用データをセッションから削除する（insert・キャンセルで共通）
+	private void removeNewAccount(HttpSession session) {
+		session.removeAttribute("newName");
+		session.removeAttribute("newMail");
+		session.removeAttribute("newPassword");
+		session.removeAttribute("newRole");
 	}
 
 	//S0031 キャンセル
 	private void showNewBack(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
-		//処理
+		// ① セッションを取得
+		HttpSession session = request.getSession();
+
+		// ② S0030で保存した値を取り出す（パスワードは取り出さない）
+		String name = (String) session.getAttribute("newName");
+		String mail = (String) session.getAttribute("newMail");
+		Integer role = (Integer) session.getAttribute("newRole");
+
+		// ③ パスワード以外をS0030に戻す
+		request.setAttribute("name", name);
+		request.setAttribute("mail", mail);
+		if (role != null) {
+			request.setAttribute("role", String.valueOf(role));
+		}
+
+		// ④ 登録用データをセッションから削除
+		removeNewAccount(session);
+
+		// ⑤ S0030を表示
 		request.getRequestDispatcher("/WEB-INF/views/S0030form.jsp")
 				.forward(request, response);
 	}
