@@ -60,8 +60,7 @@
 		</div>
 
 		<div>
-			<button type="submit"> 🔎検索
-			</button>
+			<button type="submit">🔎検索</button>
 		</div>
 
 		<!-- type="reset"にするだけで、記載している内容がすべてクリアされる！ -->

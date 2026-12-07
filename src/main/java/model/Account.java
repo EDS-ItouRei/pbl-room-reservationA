@@ -17,6 +17,14 @@ public class Account {
 		this.role = role;
 	}
 
+	//S0040-アカウント検索用の内容
+	public Account(int accountId, String name, String mail, int role) {
+		this.accountId = accountId;
+		this.name = name;
+		this.mail = mail;
+		this.role = role;
+	}
+
 	//getter
 	public int getAccountId() {
 		return accountId;

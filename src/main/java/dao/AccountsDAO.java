@@ -59,7 +59,7 @@ public class AccountsDAO {
 	public List<Account> search(String name, String mail, int role)
 			throws SQLException {
 
-		List<Account> serachList = new ArrayList<>();
+		List<Account> searchList = new ArrayList<>();
 
 		StringBuilder sql = new StringBuilder();
 
@@ -79,23 +79,32 @@ public class AccountsDAO {
 			sql.append(" AND role = ?");
 		}
 
-		sql.append(" ORDER BY account_id");
+		sql.append(" ORDER BY account_id asc");
 
 		try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
 
-			ps.setString(1, name);
-			ps.setString(2, mail);
-			ps.setInt(3, role);
+			int index = 1;
+
+			if (name != null) {
+				ps.setString(index++, "%" + name + "%");
+			}
+
+			if (mail != null) {
+				ps.setString(index++, mail);
+			}
+
+			if (role != 0) {
+				ps.setInt(index++, role);
+			}
 
 			try (ResultSet rs = ps.executeQuery()) {
 				while (rs.next()) {
-
+					searchList.add(new Account(rs.getInt("account_id"), rs.getString("name"),
+							rs.getString("mail"), rs.getInt("role")));
 				}
 			}
-
 		}
-
-		return new ArrayList<>();
+		return searchList;
 	}
 
 	// アカウント編集用（ニコラス）
@@ -147,12 +156,12 @@ public class AccountsDAO {
 	// S0042 メールアドレス重複チェック（自分を除外）
 	public int countByMailExcept(String mail, int id)
 			throws SQLException {
-		
+
 		String sql = """
-				SELECT COUNT(*) AS mail_count FROM accounts 
+				SELECT COUNT(*) AS mail_count FROM accounts
 				WHERE mail = ? AND account_id != ?
 				""";
-		
+
 		try (PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setString(1, mail);
 			ps.setInt(2, id);
@@ -160,7 +169,7 @@ public class AccountsDAO {
 				return rs.next() ? rs.getInt("mail_count") : 0;
 			}
 		}
-		
+
 	}
 
 	//S0042　自分以外のAdminが存在しているかどうか
@@ -168,7 +177,7 @@ public class AccountsDAO {
 
 		String sql = """
 				SELECT COUNT(*) AS admin_count FROM accounts WHERE role = 99 AND account_id != ?
-				
+
 				""";
 		try (PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setInt(1, id);
@@ -176,7 +185,7 @@ public class AccountsDAO {
 				return rs.next() ? rs.getInt("admin_count") : 0;
 			}
 		}
-		
+
 	}
 
 	// S0031: アカウント登録処理

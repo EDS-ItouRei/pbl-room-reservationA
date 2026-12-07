@@ -39,7 +39,7 @@ public class AccountService {
 			return dao.countByMail(mail) > 0;
 		}
 	}
-	
+
 	// ========================================
 	// S0031：アカウント登録
 	// ========================================
@@ -57,7 +57,7 @@ public class AccountService {
 	public List<Account> searchAccounts(
 			String name,
 			String mail,
-			Integer role) throws SQLException {
+			int role) throws SQLException {
 		try (Connection conn = ds.getConnection()) {
 			AccountsDAO dao = new AccountsDAO(conn);
 			return dao.search(name, mail, role);
@@ -109,7 +109,6 @@ public class AccountService {
 			//findByMailはmailの入力値と合致するデータベースの1行を取ってくる
 			return dao.findByMail(mail);
 		}
-
 	}
 
 	// ========================================
@@ -135,8 +134,6 @@ public class AccountService {
 		}
 	}
 
-
-
 	// ========================================
 	// S0044：アカウント削除
 	// ========================================
@@ -147,36 +144,5 @@ public class AccountService {
 			dao.delete(accountId);
 		}
 	}
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
 
 }

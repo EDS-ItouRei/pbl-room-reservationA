@@ -1,6 +1,8 @@
 package servlet;
 
 import java.io.IOException;
+import java.sql.SQLException;
+import java.util.List;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -14,6 +16,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import model.Account;
+import service.AccountService;
+import service.ReservationService;
 
 @WebServlet("/accounts")
 public class AccountServlet extends HttpServlet {
@@ -70,16 +74,69 @@ public class AccountServlet extends HttpServlet {
 	//S0040 アカウント検索条件入力
 	private void showSearch(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
-		request.getRequestDispatcher("/WEB-INF/views/S0040search.jsp")
-				.forward(request, response);
+
+		try {
+			//サービスを実装する
+			ReservationService reservationService = new ReservationService(dataSource);
+
+			//Account情報をプルダウンで使用できるようになるため、呼び出す！
+			List<Account> accountList = reservationService.findAllAccounts();
+
+			request.setAttribute("accountList", accountList);
+
+			request.getRequestDispatcher("/WEB-INF/views/S0040search.jsp").forward(request, response);
+
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
+
 	}
 
 	//S0041 アカウント検索結果一覧
 	private void showList(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
-		//処理
-		request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
-				.forward(request, response);
+
+		String name = request.getParameter("account_name");
+		String mail = request.getParameter("account_mail");
+		String roleStr = request.getParameter("role");
+
+		//条件分岐なので、初期化をしてあげる必要がある！
+		int role = 0;
+
+		//名前が空白の場合！
+		if (name != null && name.isBlank()) {
+			name = null;
+		}
+
+		//メールが空白の場合！
+		if (mail != null && mail.isBlank()) {
+			mail = null;
+		}
+
+		//roleの設定
+		if (roleStr != null && !roleStr.isBlank()) {
+			role = Integer.parseInt(roleStr);
+		}
+
+		//ここからは、サービスクラスの呼び出しを行う！
+		try {
+
+			AccountService accountService = new AccountService(dataSource);
+
+			List<Account> accountList = accountService.searchAccounts(name, mail, role);
+
+			//データが存在するかのチェックをしていた！
+			//System.out.println("検索件数：" + accountList.size());
+
+			request.setAttribute("accountList", accountList);
+
+			request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
+					.forward(request, response);
+
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
+
 	}
 
 	//S0042 アカウント詳細編集
