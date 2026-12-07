@@ -132,7 +132,8 @@ public class AccountsDAO {
 	public int countAdminExcept(int id) throws SQLException {
 
 		String sql = """
-				SELECT COUNT(*) AS admin_count FROM accounts WHERE role = 99 AND account_id != ?
+				SELECT COUNT(*) AS admin_count FROM accounts 
+				WHERE role = 99 AND account_id != ?
 				
 				""";
 		try (PreparedStatement ps = conn.prepareStatement(sql)) {
