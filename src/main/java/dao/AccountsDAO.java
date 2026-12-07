@@ -56,10 +56,45 @@ public class AccountsDAO {
 	}
 
 	// S0040 アカウント検索
-	public List<Account> search(String name, String mail, Integer role)
+	public List<Account> search(String name, String mail, int role)
 			throws SQLException {
 
-		// TODO
+		List<Account> serachList = new ArrayList<>();
+
+		StringBuilder sql = new StringBuilder();
+
+		sql.append("SELECT account_id, name, mail, role FROM accounts");
+		sql.append(" WHERE 1 = 1");
+
+		//検索条件が該当しない場合は！
+		if (name != null) {
+			sql.append(" AND name like ?");
+		}
+
+		if (mail != null) {
+			sql.append(" AND mail = ?");
+		}
+
+		if (role != 0) {
+			sql.append(" AND role = ?");
+		}
+
+		sql.append(" ORDER BY account_id");
+
+		try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+			ps.setString(1, name);
+			ps.setString(2, mail);
+			ps.setInt(3, role);
+
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+
+				}
+			}
+
+		}
+
 		return new ArrayList<>();
 	}
 
