@@ -131,12 +131,19 @@ public class AccountServlet extends HttpServlet {
 		}
 	}
 
-	//S0031 アカウント登録確認
+	//★追加:S0031 アカウント登録確認（S0030の入力チェック）
 	private void showNewConfirm(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
 		//処理
 		request.getRequestDispatcher("/WEB-INF/views/S0031formConfirm.jsp")
 				.forward(request, response);
+
+		String name = request.getParameter("name");
+		String mail = request.getParameter("mail");
+		String password = request.getParameter("password");
+		String passwordConfirm = request.getParameter("passwordConfirm");
+		String roleStr = request.getParameter("role");
+
 	}
 
 	//S0031 OK
