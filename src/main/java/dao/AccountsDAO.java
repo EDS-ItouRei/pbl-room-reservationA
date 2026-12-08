@@ -39,19 +39,19 @@ public class AccountsDAO {
 	// S0020 予約者プルダウン
 	public List<Account> findAll() throws SQLException {
 
-		String sql = "select * from accounts order by account_id asc";
+        String sql = "select * from accounts order by account_id asc";
 
-		List<Account> list = new ArrayList<>();
+        List<Account> list = new ArrayList<>();
 
-		try (PreparedStatement ps = conn.prepareStatement(sql);
-				ResultSet rs = ps.executeQuery()) {
-			while (rs.next()) {
-				list.add(new Account(rs.getInt("account_id"), rs.getString("name"),
-						rs.getString("mail"), rs.getString("password"), rs.getInt("role")));
-			}
-		}
+        try (PreparedStatement ps = conn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(new Account(rs.getInt("account_id"), rs.getString("name"),
+                        rs.getString("mail"), rs.getString("password"), rs.getInt("role")));
+            }
+        }
 
-		return list;
+        return list;
 
 	}
 
@@ -133,7 +133,7 @@ public class AccountsDAO {
 
 		String sql = "SELECT COUNT(*) FROM accounts WHERE mail = ?";
 
-		// try-with-resources処理:処理を終えたら自動的に接続プールをclose
+		// try-with-resources処理:処理が終わったらPreparedStatementを自動でcloseする
 		try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
 			// SQLインジェクション対策
@@ -172,12 +172,14 @@ public class AccountsDAO {
 
 	}
 
-	//S0042　自分以外のAdminが存在しているかどうか
+	// S0042 最後の管理者チェック
 	public int countAdminExcept(int id) throws SQLException {
 
 		String sql = """
-				SELECT COUNT(*) AS admin_count FROM accounts WHERE role = 99 AND account_id != ?
 
+				SELECT COUNT(*) AS admin_count FROM accounts 
+				WHERE role = 99 AND account_id != ?
+				
 				""";
 		try (PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setInt(1, id);
@@ -185,6 +187,7 @@ public class AccountsDAO {
 				return rs.next() ? rs.getInt("admin_count") : 0;
 			}
 		}
+
 
 	}
 
@@ -208,15 +211,44 @@ public class AccountsDAO {
 
 	// S0043 アカウント更新（パスワード変更なし）
 	public void update(Account account) throws SQLException {
+		String sql ="""
+				UPDATE accounts
+				SET name = ?, mail = ?, role = ?
+				WHERE account_id = ?
+				""";
+		
+		try (PreparedStatement ps = conn.prepareStatement(sql)){
+			
+			ps.setString(1, account.getName());
+			ps.setString(2, account.getMail());
+			ps.setInt(3, account.getRole());
+			ps.setInt(4, account.getAccountId());
+			
+			ps.executeUpdate();
+		}
 
-		// TODO
 	}
 
 	// S0043 アカウント更新（パスワード変更あり）
 	public void updateWithPassword(Account account)
 			throws SQLException {
+		String sql ="""
+				UPDATE accounts
+				SET name = ?, mail = ?, password = ?, role = ?
+				WHERE account_id = ?
+				""";
+		
+		try (PreparedStatement ps = conn.prepareStatement(sql)){
+			
+			ps.setString(1, account.getName());
+			ps.setString(2, account.getMail());
+			ps.setString(3, account.getPassword());
+			ps.setInt(4, account.getRole());
+			ps.setInt(5, account.getAccountId());
+			
+			ps.executeUpdate();
+		}
 
-		// TODO
 	}
 
 	// S0044 アカウント削除
