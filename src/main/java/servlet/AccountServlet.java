@@ -445,7 +445,9 @@ public class AccountServlet extends HttpServlet {
 				
 				return;
 			}
-			//パスワードが入力されていた場合、されていない場合
+			
+			//DB更新の実行
+			//条件：パスワードが入力されていた場合、されていない場合
 			String password = afterAccount.getPassword();
 			
 			if(password == null || password.isBlank()) {
@@ -453,6 +455,9 @@ public class AccountServlet extends HttpServlet {
 			}else {
 				as.updateWithPassword(afterAccount);
 			}
+			
+			//確認用セッションを削除
+			session.removeAttribute("editAccount");
 			
 		}catch(SQLException e) {
 			throw new ServletException(e);
@@ -464,7 +469,39 @@ public class AccountServlet extends HttpServlet {
 	//S0043 キャンセル
 	private void showEditBack(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
-		//処理
+		
+		HttpSession session = request.getSession(false);
+		
+		if (session == null) {
+		    response.sendRedirect(request.getContextPath() + "/login");
+		    return;
+		}
+		
+		//確認用セッション取り出し
+		Account afterAccount = (Account) session.getAttribute("editAccount");
+		
+		
+		//確認用アカウントの存在を確認
+		if(afterAccount==null) {
+			request.setAttribute("errormessage", "操作をやり直してください。");
+			request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
+				.forward(request, response);
+			
+			return;
+		}
+		
+		//パスワードを空欄にしたアカウントを作成
+		Account backAccount = new Account(
+				afterAccount.getAccountId(),
+				afterAccount.getName(),
+				afterAccount.getMail(),
+				"",
+				afterAccount.getRole()
+				);
+		
+		request.setAttribute("backAccount", backAccount);
+		
+		session.removeAttribute("editAccount");
 		request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
 				.forward(request, response);
 	}
