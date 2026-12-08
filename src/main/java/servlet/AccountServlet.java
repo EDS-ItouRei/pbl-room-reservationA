@@ -170,6 +170,11 @@ public class AccountServlet extends HttpServlet {
 		
 		HttpSession session = request.getSession(false);
 		
+		if (session == null) {
+		    response.sendRedirect(request.getContextPath() + "/login");
+		    return;
+		}
+		
 		//確認用セッション取り出し
 		Account afterAccount = (Account) session.getAttribute("editAccount");
 		
