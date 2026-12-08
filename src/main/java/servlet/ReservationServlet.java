@@ -3,11 +3,8 @@ package servlet;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
-<<<<<<< HEAD
-import java.util.List;
-=======
 import java.time.LocalTime;
->>>>>>> 21aab2c5e9d84d4af2a7e15497033fe358b46a6a
+import java.util.List;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -23,9 +20,6 @@ import jakarta.servlet.http.HttpSession;
 import exception.ValidationException;
 import model.Account;
 import model.Reservation;
-import service.ReservationService;
-
-import model.Account;
 import model.ReservationWithNames;
 import model.Room;
 import service.ReservationService;
