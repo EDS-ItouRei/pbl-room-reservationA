@@ -2,7 +2,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -10,19 +9,19 @@
   <title>アカウント登録確認</title>
 </head>
 <body>
-  <h1>アカウント登録確認</h1>
+   <%-- 見出しと説明文 --%>
+  <h1 class="page-title">アカウント登録確認</h1>
+  <p class="page-description">入力したアカウント情報を確認します。内容に誤りがなければ「OK」を押して登録を確定してください。</p>
 
-  <p>以下の内容で登録します。よろしいですか？</p>
-
-  <!-- 登録内容（パスワードは表示しない） -->
+  <!-- パスワードは表示しない -->
   <table>
     <tr>
       <th>氏名</th>
-      <td>${fn:escapeXml(sessionScope.newName)}</td>
+      <td><c:out value="${sessionScope.newName}"/></td>
     </tr>
     <tr>
       <th>メールアドレス</th>
-      <td>${fn:escapeXml(sessionScope.newMail)}</td>
+      <td><c:out value="${sessionScope.newMail}"/></td>
     </tr>
     <tr>
       <th>ロール</th>
@@ -36,7 +35,6 @@
     </tr>
   </table>
 
-  <!-- OK・キャンセル（どちらもAccountServletのdoPost()へ送る） -->
   <form action="${pageContext.request.contextPath}/accounts" method="post">
     <button type="submit" name="action" value="insert">OK</button>
     <button type="submit" name="action" value="newBack">キャンセル</button>
