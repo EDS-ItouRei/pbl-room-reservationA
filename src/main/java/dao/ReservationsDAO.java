@@ -132,7 +132,16 @@ public class ReservationsDAO {
 	public Integer findOwnerId(int id)
 			throws SQLException {
 
-		// TODO
+		String sql = "SELECT account_id FROM reservations WHERE reservation_id = ?";
+
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, id);
+			try (ResultSet rs = ps.executeQuery()) {
+				if (rs.next()) {
+					return rs.getInt("account_id");
+				}
+			}
+		}
 		return null;
 	}
 
@@ -155,6 +164,27 @@ public class ReservationsDAO {
 			LocalTime start,
 			LocalTime end) throws SQLException {
 
+		// 重なり条件：既存の開始 < 新しい終了 かつ 既存の終了 > 新しい開始
+		String sql = "SELECT COUNT(*) FROM reservations"
+				+ " WHERE room_id = ?"
+				+ " AND reservation_date = ?"
+				+ " AND start_time < ?"
+				+ " AND end_time > ?"
+				+ " AND reservation_id <> ?";
+
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, roomId);
+			ps.setObject(2, date);
+			ps.setObject(3, end);
+			ps.setObject(4, start);
+			ps.setInt(5, id);
+			try (ResultSet rs = ps.executeQuery()) {
+				if (rs.next()) {
+					return rs.getInt(1);
+				}
+			}
+		}
+
 		// TODO
 		return 0;
 	}
@@ -169,8 +199,23 @@ public class ReservationsDAO {
 	// S0024 予約更新
 	public void update(Reservation reservation)
 			throws SQLException {
+		String sql = "UPDATE reservations SET"
+				+ " room_id = ?, reservation_date = ?, start_time = ?, end_time = ?,"
+				+ " attendees = ?, purpose = ?, note = ?"
+				+ " WHERE reservation_id = ?";
 
-		// TODO
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, reservation.getRoomId());
+			ps.setObject(2, reservation.getReservationDate());
+			ps.setObject(3, reservation.getStartTime());
+			ps.setObject(4, reservation.getEndTime());
+			ps.setInt(5, reservation.getAttendees());
+			ps.setString(6, reservation.getPurpose());
+			ps.setString(7, reservation.getNote());
+			ps.setInt(8, reservation.getReservationId());
+			ps.executeUpdate();
+		}
+		
 	}
 
 	// S0025 予約削除

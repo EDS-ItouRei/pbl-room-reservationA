@@ -102,42 +102,53 @@ public class ReservationServlet extends HttpServlet {
 			HttpServletResponse response) throws ServletException, IOException {
 		
 		HttpSession session = request.getSession(false);
-		Account loginAccount = (Account) session.getAttribute("loginAccount");
-		int loginId = loginAccount.getAccountId();
-		int role = loginAccount.getRole();
 
-		
-		int id = Integer.parseInt(request.getParameter("id"));
+	    if (session == null ||
+	            !(session.getAttribute("loginAccount") instanceof Account)) {
+	        response.sendRedirect(request.getContextPath() + "/login");
+	        return;
+	    }
 
-		try {
+	    Account loginAccount = (Account) session.getAttribute("loginAccount");
+	    int loginId = loginAccount.getAccountId();
+	    int role = loginAccount.getRole();
 
-			ReservationService rs = new ReservationService(dataSource);
+	    int id;
 
-			Integer ownerId = rs.checkOwner(id);
+	    try {
+	        id = Integer.parseInt(request.getParameter("id"));
+	    } catch (NumberFormatException e) {
+	        response.sendRedirect(request.getContextPath()
+	                + "/reservations?action=list");
+	        return;
+	    }
 
-			// Check owner OR admin
-			if (ownerId == null ||
-					(!ownerId.equals(loginId) && role != 99)) {
+	    try {
+	        ReservationService rs = new ReservationService(dataSource);
+	        Integer ownerId = rs.checkOwner(id);
 
-				response.sendRedirect(
-						request.getContextPath()
-								+ "/reservations?action=list");
+	        // 予約者または管理者のみ編集可能
+	        if (ownerId == null ||
+	                (!ownerId.equals(loginId) && role != 99)) {
+	            response.sendRedirect(request.getContextPath()
+	                    + "/reservations?action=list");
+	            return;
+	        }
 
-				return;
-			}
+	        // 予約詳細取得
+	        request.setAttribute("reservation", rs.getReservationDetail(id));
+	        request.setAttribute("rooms", rs.findAllRooms());
 
-			request.setAttribute("reservation", rs.getReservationDetail(id));
+	        // 古い編集データを削除
+	        session.removeAttribute("editReservation");
 
-			request.setAttribute("rooms", rs.findAllRooms());
+	        // S0023へ遷移
+	        request.getRequestDispatcher("/WEB-INF/views/S0023edit.jsp")
+	                .forward(request, response);
 
-			request.getRequestDispatcher("/WEB-INF/views/S0023edit.jsp")
-					.forward(request, response);
-
-		} catch (SQLException e) {
-
-			throw new ServletException(e);
-
-		}
+	    } catch (SQLException e) {
+	        throw new ServletException(e);
+	    }
 		
 	}
 
@@ -207,89 +218,117 @@ public class ReservationServlet extends HttpServlet {
 
 	private void showEditConfirm(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
-		{
+		HttpSession session = request.getSession(false);
 
-		    HttpSession session = request.getSession(false);
+	   
+	    Account loginAccount = (Account) session.getAttribute("loginAccount");
+	    int loginId = loginAccount.getAccountId();
+	    int role = loginAccount.getRole();
 
-		    if (session == null ||
-		            !(session.getAttribute("loginAccount") instanceof Account)) {
-		        response.sendRedirect(request.getContextPath() + "/login");
-		        return;
-		    }
+	    ReservationService rs = new ReservationService(dataSource);
 
-		    Account loginAccount = (Account) session.getAttribute("loginAccount");
-		    int loginId = loginAccount.getAccountId();
-		    int role = loginAccount.getRole();
+	    // 予約ID取得
+	    int id;
 
-		    ReservationService rs = new ReservationService(dataSource);
+	    try {
+	        id = Integer.parseInt(request.getParameter("reservationId"));
 
-		    int id;
-		    try {
-		        id = Integer.parseInt(request.getParameter("reservationId"));
-		        if (id <= 0) throw new NumberFormatException();
+	        if (id <= 0) {
+	            throw new NumberFormatException();
+	        }
 
-		    } catch (NumberFormatException e) {
-		        response.sendRedirect(request.getContextPath()
-		                + "/reservations?action=list");
-		        return;
-		    }
+	    } catch (NumberFormatException e) {
+	        response.sendRedirect(request.getContextPath()
+	                + "/reservations?action=list");
+	        return;
+	    }
 
-		    try {
-		        Integer ownerId = rs.checkOwner(id);
+	    try {
+	        Integer ownerId = rs.checkOwner(id);
 
-		        // 予約者または管理者のみ編集可能
-		        if (ownerId == null ||
-		                (!ownerId.equals(loginId) && role != 99)) {
-		            response.sendError(HttpServletResponse.SC_FORBIDDEN);
-		            return;
-		        }
+	        // 予約者または管理者のみ編集可能
+	        if (ownerId == null ||
+	                (!ownerId.equals(loginId) && role != 99)) {
+	            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+	            return;
+	        }
 
-		        // 入力チェック
-		        ValidationException.validateEdit(request);
+	        // 入力チェック
+	        ValidationException.validateEdit(request);
 
-		        // 入力値から予約オブジェクト作成
-		        Reservation reservation = new Reservation(
-		                id,
-		                Integer.parseInt(request.getParameter("roomId")),
-		                ownerId,
-		                LocalDate.parse(request.getParameter("reservationDate")),
-		                LocalTime.parse(request.getParameter("startTime")),
-		                LocalTime.parse(request.getParameter("endTime")),
-		                Integer.parseInt(request.getParameter("attendees")),
-		                request.getParameter("purpose"),
-		                request.getParameter("note")
-		        );
+	        // 予約オブジェクト作成
+	        Reservation reservation = new Reservation(
+	                id,
+	                Integer.parseInt(request.getParameter("roomId")),
+	                ownerId,
+	                LocalDate.parse(request.getParameter("reservationDate")),
+	                LocalTime.parse(request.getParameter("startTime")),
+	                LocalTime.parse(request.getParameter("endTime")),
+	                Integer.parseInt(request.getParameter("attendees")),
+	                request.getParameter("purpose"),
+	                request.getParameter("note")
+	        );
 
-		        session.setAttribute("editReservation", reservation);
+	        // 会議室存在確認
+	        var room = rs.findRoomById(reservation.getRoomId());
 
-		        request.setAttribute("reservation", reservation);
-		        request.setAttribute("room", rs.findRoomById(reservation.getRoomId()));
+	        if (room == null) {
+	            throw new ValidationException("会議室が存在しません。");
+	        }
 
-		        // S0024へ遷移
-		        request.getRequestDispatcher("/WEB-INF/views/S0024editConfirm.jsp")
-		                .forward(request, response);
+	        // 会議室定員チェック
+	        if (reservation.getAttendees() > room.getCapacity()) {
+	            throw new ValidationException("利用人数が会議室の定員を超えています。");
+	        }
 
-		    } catch (ValidationException e) {
+	        // 予約重複チェック
+	        int overlap = rs.isOverlappingExcept(
+	                id,
+	                reservation.getRoomId(),
+	                reservation.getReservationDate(),
+	                reservation.getStartTime(),
+	                reservation.getEndTime()
+	        );
 
-		        // 入力エラーの場合S0023へ戻る
-		        request.setAttribute("errors", e.getErrors());
-		        try {
-					request.setAttribute("rooms", rs.findAllRooms());
-				} catch (SQLException e1) {
-					// TODO Auto-generated catch block
-					e1.printStackTrace();
-				}
+	        if (overlap > 0) {
+	            throw new ValidationException("指定された時間帯は既に予約されています。");
+	        }
 
-		        // 入力した値をそのままJSPへ戻す
-		        request.setAttribute("form", request.getParameterMap());
+	        // 編集内容をセッションに保存
+	        session.setAttribute("editReservation", reservation);
 
-		        request.getRequestDispatcher("/WEB-INF/views/S0023edit.jsp")
-		                .forward(request, response);
+	        // S0024へデータを渡す
+	        request.setAttribute("reservation", reservation);
+	        request.setAttribute("room", room);
 
-		    } catch (SQLException e) {
-		        throw new ServletException(e);
-		    }
-		}
+	        // S0024編集確認画面へ遷移
+	        request.getRequestDispatcher("/WEB-INF/views/S0024editConfirm.jsp")
+	                .forward(request, response);
+
+	    } catch (ValidationException e) {
+
+	        // 入力エラーの場合S0023へ戻る
+	        request.setAttribute("errors", e.getErrors());
+
+	        try {
+	            request.setAttribute("rooms", rs.findAllRooms());
+	        } catch (SQLException ex) {
+	            throw new ServletException(ex);
+	        }
+
+	        request.getRequestDispatcher("/WEB-INF/views/S0023edit.jsp")
+	                .forward(request, response);
+
+	    } catch (NumberFormatException |
+	             java.time.format.DateTimeParseException e) {
+
+	        response.sendError(HttpServletResponse.SC_BAD_REQUEST,
+	                "入力形式が正しくありません。");
+
+	    } catch (SQLException e) {
+	        throw new ServletException(e);
+	    }
+		
 	}
 
 	private void update(HttpServletRequest request,
@@ -299,11 +338,55 @@ public class ReservationServlet extends HttpServlet {
 
 	private void showEditBack(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
+		
+		HttpSession session = request.getSession(false);
+
+	  
+
+	    Account loginAccount = (Account) session.getAttribute("loginAccount");
+	    int loginId = loginAccount.getAccountId();
+	    int role = loginAccount.getRole();
+
+	    // セッションから編集内容取得
+	    Reservation reservation =
+	            (Reservation) session.getAttribute("editReservation");
+
+	    if (reservation == null) {
+	        response.sendRedirect(request.getContextPath()
+	                + "/reservations?action=list");
+	        return;
+	    }
+
+	    try {
+	        ReservationService rs = new ReservationService(dataSource);
+	        Integer ownerId = rs.checkOwner(reservation.getReservationId());
+
+	        // 予約者または管理者のみ編集可能
+	        if (ownerId == null ||
+	                (!ownerId.equals(loginId) && role != 99)) {
+	            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+	            return;
+	        }
+
+	        // 編集内容をJSPへ渡す
+	        request.setAttribute("reservation", reservation);
+	        request.setAttribute("rooms", rs.findAllRooms());
+
+	        // S0023へ戻る
+	        request.getRequestDispatcher("/WEB-INF/views/S0023edit.jsp")
+	                .forward(request, response);
+
+	    } catch (SQLException e) {
+	        throw new ServletException(e);
+	    }
+		
 
 	}
 
 	private void delete(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
+		
+		
 
 	}
 
