@@ -169,11 +169,12 @@ public class AccountServlet extends HttpServlet {
 			return;
 		}
 
-		// ③ 編集対象をセッションに保存（S0043と共通の名前）
+		// ③ 編集対象IDと変更前ロールをセッションに保存
 		HttpSession session = request.getSession();
 		session.setAttribute("accountId", accountId);
-		session.setAttribute("editAccount", account);
-		session.removeAttribute("afterAccount"); // 前回の編集内容を消す
+		session.setAttribute("beforeRole", account.getRole()); // JSPのプルダウン制御用
+		session.removeAttribute("editAccount"); // 前回の確認用データを消す
+		request.setAttribute("account", account); // 初期表示用
 
 		// ④ S0042を表示
 		request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
@@ -359,22 +360,66 @@ public class AccountServlet extends HttpServlet {
 				.forward(request, response);
 	}
 
-	//S0043 アカウント詳細編集確認
+	//S0042 更新ボタン押下 → チェックOKならS0043へ
 	private void showEditConfirm(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
-		//処理
-		// ① int accountId = (from session "accountId")
-//	    Take it from the session, not the form, so a user can't change the hidden field
-//	    and edit someone else's account.
-	// ② read name, mail, role, password, passwordConfirm
-	// ③ Account after = new Account(accountId, name, mail, password, role);
-	// ④ Account login = (Account) session.getAttribute("loginAccount");
-	// ⑤ String error = accountService.validateEdit(after, passwordConfirm, login.getRole());
-	// ⑥ session.setAttribute("editAccount", after);   // the JSP redisplays it on error; S0043 uses it on success
-	// ⑦ error != null → request.setAttribute("errormessage", error);
-//	                   forward S0042edit.jsp; return
-	// ⑧ no error → forward S0043editConfirm.jsp
-		
+
+		HttpSession session = request.getSession();
+
+		// ① 編集対象IDはセッションから取得（画面の値は信用しない）
+		Integer accountId = (Integer) session.getAttribute("accountId");
+		if (accountId == null) {
+			backToList(request, response);
+			return;
+		}
+
+		// ② 入力値の取得
+		String name = request.getParameter("name");
+		String mail = request.getParameter("mail");
+		String password = request.getParameter("password");
+		String passwordConfirm = request.getParameter("passwordConfirm");
+		String roleStr = request.getParameter("role");
+
+		// ロール：未選択 → 0、数値以外 → -1（メッセージはServiceで判定）
+		int role;
+		if (roleStr == null || roleStr.isEmpty()) {
+			role = 0;
+		} else {
+			try {
+				role = Integer.parseInt(roleStr);
+			} catch (NumberFormatException e) {
+				role = -1;
+			}
+		}
+
+		// パスワード未入力 → null（S0043で「変更なし」と判定される）
+		if (password != null && password.isEmpty()) {
+			password = null;
+		}
+
+		Account after = new Account(accountId, name, mail, password, role);
+		Account loginAccount = (Account) session.getAttribute("loginAccount");
+
+		// ③ 入力チェック
+		String error;
+		try {
+			AccountService service = new AccountService(dataSource);
+			error = service.validateEdit(after, passwordConfirm, loginAccount.getRole());
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
+
+		// ④ エラーあり → 入力値を保持してS0042へ戻す
+		if (error != null) {
+			request.setAttribute("errormessage", error);
+			request.setAttribute("account", after);
+			request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
+					.forward(request, response);
+			return;
+		}
+
+		// ⑤ エラーなし → 変更後データをセッションに保存してS0043へ
+		session.setAttribute("editAccount", after);
 		request.getRequestDispatcher("/WEB-INF/views/S0043editConfirm.jsp")
 				.forward(request, response);
 	}
