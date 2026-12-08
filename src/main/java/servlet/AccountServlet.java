@@ -2,8 +2,9 @@ package servlet;
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -16,6 +17,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import exception.ValidationException;
 import model.Account;
 import service.AccountService;
 import service.ReservationService;
@@ -31,7 +33,6 @@ public class AccountServlet extends HttpServlet {
 	public void init() throws ServletException {
 		try {
 			dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/meetingRoomDb");
-			AccountService accountService = new AccountService(dataSource);
 		} catch (NamingException e) {
 			throw new ServletException("該当するデータベースが見つかりません！", e);
 		}
@@ -141,23 +142,45 @@ public class AccountServlet extends HttpServlet {
 
 	}
 
-	//S0042 アカウント詳細編集
+	//S0042 アカウント詳細編集（画面表示）
 	private void showEdit(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
-		//処理
-		
-		// ① parse "id" → if it fails: errormessage + forward to S0041, then return
-		// ② Account account = accountService.findById(id);
-//		    null → same error as ①, then return
-		// ③ session.setAttribute("accountId", id);
-//		    session.setAttribute("editAccount", account);
-//		    session.removeAttribute("afterAccount");   // clear leftovers from an earlier edit
-		// ④ forward to S0042edit.jsp
-		//指定されたアカウントが見つかりません。一覧から選び直してください。
-		
+
+		AccountService service = new AccountService(dataSource);
+
+		// ① account_id の形式確認（数値以外・未指定 → S0041へ戻す）
+		int accountId;
+		try {
+			accountId = Integer.parseInt(request.getParameter("id"));
+		} catch (NumberFormatException e) {
+			backToList(request, response);
+			return;
+		}
+
+		// ② 対象アカウントの存在確認（削除済み等 → S0041へ戻す）
+		Account account;
+		try {
+			account = service.findById(accountId);
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
+		if (account == null) {
+			backToList(request, response);
+			return;
+		}
+
+		// ③ 編集対象IDと変更前ロールをセッションに保存
+		HttpSession session = request.getSession();
+		session.setAttribute("accountId", accountId);
+		session.setAttribute("beforeRole", account.getRole()); // JSPのプルダウン制御用
+		session.removeAttribute("editAccount"); // 前回の確認用データを消す
+		request.setAttribute("account", account); // 初期表示用
+
+		// ④ S0042を表示
 		request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
 				.forward(request, response);
 	}
+
 
 	//S0044 アカウント詳細削除確認
 	private void showDelConfirm(HttpServletRequest request,
@@ -211,32 +234,29 @@ public class AccountServlet extends HttpServlet {
 		String passwordConfirm = request.getParameter("passwordConfirm");
 		String roleStr = request.getParameter("role");
 
-		// ② ValidationExceptionを使って入力チェック
-//		ValidationException validator = new ValidationException();
-//		List<String> errorList = validator.getValidate(name, mail, password, passwordConfirm, roleStr);
-//TODO Please update this ValidationException part to align with master!
-		
+		// ② staticメソッドなので new せずにクラス名から呼ぶ。戻り値はMap
+		Map<String, String> errors = ValidationException.getValidate(name, mail, password, passwordConfirm, roleStr);
+
 		// ③メールアドレス重複チェック
-//		try {
-//			AccountService service = new AccountService(dataSource);
-//			if (errorList.isEmpty() && service.isMailDuplicate(mail)) {
-//				errorList.add("このメールアドレスは既に登録されています。");
-//			}
-//		} catch (SQLException e) {
-//			throw new ServletException(e);
-//		}
-//		
-//		// ④ エラーが1つでもあればS0030へ戻す
-//		if (!errorList.isEmpty()) {
-//			request.setAttribute("errorList", errorList); // エラーメッセージ
-//			request.setAttribute("name", name); // 入力値を戻す
-//			request.setAttribute("mail", mail);
-//			request.setAttribute("role", roleStr);
-//			// パスワードは戻さない（空欄で再表示）
-//			request.getRequestDispatcher("/WEB-INF/views/S0030form.jsp")
-//					.forward(request, response);
-//			return;
-//		}
+		try {
+			AccountService service = new AccountService(dataSource);
+			if (!errors.containsKey("mail") && service.isMailDuplicate(mail)) {
+				errors.put("mail", "このメールアドレスは既に登録されています。");
+			}
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
+
+		// ④ エラーが1つでもあればS0030へ戻す
+		if (!errors.isEmpty()) {
+			request.setAttribute("errors", errors);
+			request.setAttribute("name", name);
+			request.setAttribute("mail", mail);
+			request.setAttribute("role", roleStr);
+			request.getRequestDispatcher("/WEB-INF/views/S0030form.jsp")
+					.forward(request, response);
+			return;
+		}
 
 		//roleの部分をInteger.ParseIntにしないといけない！
 		int role = Integer.parseInt(roleStr);
@@ -280,10 +300,10 @@ public class AccountServlet extends HttpServlet {
 			if (service.isMailDuplicate(mail)) {
 				removeNewAccount(session);
 
-				List<String> errorList = new ArrayList<>();
-				errorList.add("このメールアドレスは既に登録されています。");
+				Map<String, String> errors = new LinkedHashMap<>();
+				errors.put("mail", "このメールアドレスは既に登録されています。");
 
-				request.setAttribute("errorList", errorList);
+				request.setAttribute("errors", errors);
 				request.setAttribute("name", name);
 				request.setAttribute("mail", mail);
 				request.setAttribute("role", String.valueOf(role));
@@ -295,7 +315,7 @@ public class AccountServlet extends HttpServlet {
 			// ⑤ Accountにまとめて登録（account_idはAUTO_INCREMENTなので0）
 			Account account = new Account(0, name, mail, password, role);
 			service.register(account);
-			
+
 		} catch (SQLException e) {
 			throw new ServletException(e);
 		}
@@ -339,22 +359,66 @@ public class AccountServlet extends HttpServlet {
 				.forward(request, response);
 	}
 
-	//S0043 アカウント詳細編集確認
+	//S0042 更新ボタン押下 → チェックOKならS0043へ
 	private void showEditConfirm(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
-		//処理
-		// ① int accountId = (from session "accountId")
-//	    Take it from the session, not the form, so a user can't change the hidden field
-//	    and edit someone else's account.
-	// ② read name, mail, role, password, passwordConfirm
-	// ③ Account after = new Account(accountId, name, mail, password, role);
-	// ④ Account login = (Account) session.getAttribute("loginAccount");
-	// ⑤ String error = accountService.validateEdit(after, passwordConfirm, login.getRole());
-	// ⑥ session.setAttribute("afterAccount", after);   // the JSP redisplays it on error; S0043 uses it on success
-	// ⑦ error != null → request.setAttribute("errormessage", error);
-//	                   forward S0042edit.jsp; return
-	// ⑧ no error → forward S0043editConfirm.jsp
-		
+
+		HttpSession session = request.getSession();
+
+		// ① 編集対象IDはセッションから取得（画面の値は信用しない）
+		Integer accountId = (Integer) session.getAttribute("accountId");
+		if (accountId == null) {
+			backToList(request, response);
+			return;
+		}
+
+		// ② 入力値の取得
+		String name = request.getParameter("name");
+		String mail = request.getParameter("mail");
+		String password = request.getParameter("password");
+		String passwordConfirm = request.getParameter("passwordConfirm");
+		String roleStr = request.getParameter("role");
+
+		// ロール：未選択 → 0、数値以外 → -1（メッセージはServiceで判定）
+		int role;
+		if (roleStr == null || roleStr.isEmpty()) {
+			role = 0;
+		} else {
+			try {
+				role = Integer.parseInt(roleStr);
+			} catch (NumberFormatException e) {
+				role = -1;
+			}
+		}
+
+		// パスワード未入力 → null（S0043で「変更なし」と判定される）
+		if (password != null && password.isEmpty()) {
+			password = null;
+		}
+
+		Account after = new Account(accountId, name, mail, password, role);
+		Account loginAccount = (Account) session.getAttribute("loginAccount");
+
+		// ③ 入力チェック
+		String error;
+		try {
+			AccountService service = new AccountService(dataSource);
+			error = service.validateEdit(after, passwordConfirm, loginAccount.getRole());
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
+
+		// ④ エラーあり → 入力値を保持してS0042へ戻す
+		if (error != null) {
+			request.setAttribute("errormessage", error);
+			request.setAttribute("account", after);
+			request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
+					.forward(request, response);
+			return;
+		}
+
+		// ⑤ エラーなし → 変更後データをセッションに保存してS0043へ
+		session.setAttribute("editAccount", after);
 		request.getRequestDispatcher("/WEB-INF/views/S0043editConfirm.jsp")
 				.forward(request, response);
 	}
@@ -362,94 +426,104 @@ public class AccountServlet extends HttpServlet {
 	//S0043 OK
 	private void update(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
-		
+
 		HttpSession session = request.getSession(false);
-		
-		//確認用セッション取り出し
-		Account afterAccount = (Account) session.getAttribute("editAccount");
-		
-		
-		//確認用アカウントの存在を確認
-		if(afterAccount==null) {
-			request.setAttribute("errormessage", "操作をやり直してください。");
-			request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
-				.forward(request, response);
-			
+
+		if (session == null) {
+			response.sendRedirect(request.getContextPath() + "/login");
 			return;
 		}
-		
+
+		//確認用セッション取り出し
+		Account afterAccount = (Account) session.getAttribute("editAccount");
+
+		//確認用アカウントの存在を確認
+		if (afterAccount == null) {
+			request.setAttribute("errormessage", "操作をやり直してください。");
+			request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
+					.forward(request, response);
+
+			return;
+		}
+
 		try {
 			AccountService as = new AccountService(dataSource);
-			
+
 			//DBから編集対象のアカウントを取得
 			Account beforeAccount = as.findById(afterAccount.getAccountId());
-			
+
 			//対象アカウントが存在するか
-			if(beforeAccount == null) {
+			if (beforeAccount == null) {
 				request.setAttribute("errormessage", "指定されたアカウントが見つかりません。");
-				
+
 				request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
-					.forward(request, response);
-			
+						.forward(request, response);
+
 				return;
 			}
-			
+
 			int afterRole = afterAccount.getRole();
-			
+
 			//ロールの確認
-			if(afterRole != 1 && afterRole != 2 && afterRole != 99) {
+			if (afterRole != 1 && afterRole != 2 && afterRole != 99) {
 				request.setAttribute("errormessage", "ロールを正しく選択してください。");
-				
+
 				request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
-					.forward(request, response);
-		
+						.forward(request, response);
+
 				return;
 			}
 			//総務の管理者への変更を制限
 			Account loginAccount = (Account) session.getAttribute("loginAccount");
-			
-			if(loginAccount.getRole()== 1 && beforeAccount.getRole()!= 99 && afterAccount.getRole() == 99) {
+
+			if (loginAccount.getRole() == 1 && beforeAccount.getRole() != 99 && afterAccount.getRole() == 99) {
 				request.setAttribute("errormessage", "総務は管理者への昇格はできません。");
-				
+
 				request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
-					.forward(request, response);
-		
+						.forward(request, response);
+
 				return;
 			}
 			//最後の管理者の確認
-			if(beforeAccount.getRole() == 99 && afterAccount.getRole() != 99) {
+			if (beforeAccount.getRole() == 99 && afterAccount.getRole() != 99) {
 				boolean hasOtherAdmin = as.hasOtherAdmin(afterAccount.getAccountId());
-				
-				if(hasOtherAdmin == false) {
+
+				if (hasOtherAdmin == false) {
 					request.setAttribute("errormessage", "最後の管理者を降格することはできません。");
-					
+
 					request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
-						.forward(request, response);
-					
+							.forward(request, response);
+
 					return;
 				}
 			}
 			//メールアドレスの重複の確認
-			boolean isMailDuplicateExcept = as.isMailDuplicateExcept(afterAccount.getMail(),afterAccount.getAccountId());
-			
-			if(isMailDuplicateExcept == true) {
+			boolean isMailDuplicateExcept = as.isMailDuplicateExcept(afterAccount.getMail(),
+					afterAccount.getAccountId());
+
+			if (isMailDuplicateExcept == true) {
 				request.setAttribute("errormessage", "このメールアドレスは既に登録されています。");
-				
+
 				request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
-					.forward(request, response);
-				
+						.forward(request, response);
+
 				return;
 			}
-			//パスワードが入力されていた場合、されていない場合
+
+			//DB更新の実行
+			//条件：パスワードが入力されていた場合、されていない場合
 			String password = afterAccount.getPassword();
-			
-			if(password == null || password.isBlank()) {
+
+			if (password == null || password.isBlank()) {
 				as.updateWithoutPassword(afterAccount);
-			}else {
+			} else {
 				as.updateWithPassword(afterAccount);
 			}
-			
-		}catch(SQLException e) {
+
+			//確認用セッションを削除
+			session.removeAttribute("editAccount");
+
+		} catch (SQLException e) {
 			throw new ServletException(e);
 		}
 		//処理
@@ -459,7 +533,37 @@ public class AccountServlet extends HttpServlet {
 	//S0043 キャンセル
 	private void showEditBack(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
-		//処理
+
+		HttpSession session = request.getSession(false);
+
+		if (session == null) {
+			response.sendRedirect(request.getContextPath() + "/login");
+			return;
+		}
+
+		//確認用セッション取り出し
+		Account afterAccount = (Account) session.getAttribute("editAccount");
+
+		//確認用アカウントの存在を確認
+		if (afterAccount == null) {
+			request.setAttribute("errormessage", "操作をやり直してください。");
+			request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
+					.forward(request, response);
+
+			return;
+		}
+
+		//パスワードを空欄にしたアカウントを作成
+		Account backAccount = new Account(
+				afterAccount.getAccountId(),
+				afterAccount.getName(),
+				afterAccount.getMail(),
+				"",
+				afterAccount.getRole());
+
+		request.setAttribute("backAccount", backAccount);
+
+		session.removeAttribute("editAccount");
 		request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
 				.forward(request, response);
 	}
@@ -470,7 +574,16 @@ public class AccountServlet extends HttpServlet {
 		//処理
 		response.sendRedirect(request.getContextPath() + "/dashboard");
 	}
-
+	
+	//S0042〜S0044共通：対象アカウントが見つからない → S0041へ戻す
+	private void backToList(HttpServletRequest request,
+			HttpServletResponse response) throws ServletException, IOException {
+		request.setAttribute("errormessage",
+				"指定されたアカウントが見つかりません。一覧から選び直してください。");
+		request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
+				.forward(request, response);
+	}
+	
 	//総務(1)・管理者(99)だけ使える。未ログインは /login、一般(2)は /dashboard へ
 	private boolean canManageAccounts(HttpServletRequest request,
 			HttpServletResponse response) throws IOException {

@@ -158,7 +158,11 @@ public class AccountService {
 				return "総務は管理者への昇格はできません。";
 			}
 			
-			// 1-12：最後の管理者チェック → メンバー実装済みの処理をここで呼ぶ
+			// 1-12：最後の管理者は降格できない
+			if (before.getRole() == 99 && role != 99
+					&& dao.countAdminExcept(after.getAccountId()) == 0) {
+				return "最後の管理者を降格することはできません。";
+			}
 			
 		}
 
