@@ -119,14 +119,29 @@ public class ReservationsDAO {
 		List<ReservationWithNames> reservationList = new ArrayList<>();
 
 		String sql = "SELECT r.reservation_date, r.start_time, r.end_time,"
-				+ " r.purpose, rm.room_name,"
+				+ " r.purpose, rm.room_name"
 				+ " FROM reservations r"
 				+ " JOIN rooms rm ON r.room_id = rm.room_id"
 				+ " JOIN accounts a ON r.account_id = a.account_id"
-				+ " WHERE 1 = 1"
+				+ " WHERE r.account_id = ?"
 				+ " ORDER BY r.reservation_date, r.start_time";
 
-		return new ArrayList<>();
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, accountId);
+
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					reservationList.add(new ReservationWithNames(
+							rs.getObject("reservation_date", LocalDate.class),
+							rs.getObject("start_time", LocalTime.class),
+							rs.getObject("end_time", LocalTime.class),
+							rs.getString("purpose"), rs.getString("room_name")));
+				}
+			}
+
+			return reservationList;
+		}
+
 	}
 
 	// S0022 予約詳細取得

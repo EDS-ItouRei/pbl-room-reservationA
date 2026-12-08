@@ -34,13 +34,16 @@
 			<th>操作</th>
 		</tr>
 
-		<tr>
-			<td></td>
-			<td></td>
-			<td></td>
-			<td></td>
-			<td></td>
-		</tr>
+		<c:forEach var="c" items="${c0020List}">
+			<tr>
+				<td><c:out value="${c.reservationDate }" /></td>
+				<td><c:out value="${c.startTime }" /> <c:out
+						value="${c.endTime }" /></td>
+				<td><c:out value="${c.roomName }" /></td>
+				<td><c:out value="${c.purpose }" /></td>
+				<td><a href=""></a><a href=""></a></td>
+			</tr>
+		</c:forEach>
 
 	</table>
 
@@ -48,23 +51,31 @@
 
 	<h2>メニュー</h2>
 
-		<div><a href="">予約登録</a></div>
+	<div>
+		<a href="">予約登録</a>
+	</div>
 
-		<div><a href="">予約検索</a></div>
+	<div>
+		<a href="">予約検索</a>
+	</div>
 
-		<div><a href="">アカウント登録</a></div>
+	<div>
+		<a href="">アカウント登録</a>
+	</div>
 
-		<div><a href="">アカウント検索</a></div>
-		
-	
+	<div>
+		<a href="">アカウント検索</a>
+	</div>
+
+
 	<h2>会議室ごとの本日の空き状況</h2>
-	
-	
 
 
 
 
-		<hr>
-		<a href="${pageContext.request.contextPath}/accounts?action=search">確認ページ</a>
+
+
+	<hr>
+	<a href="${pageContext.request.contextPath}/accounts?action=search">確認ページ</a>
 </body>
 </html>
