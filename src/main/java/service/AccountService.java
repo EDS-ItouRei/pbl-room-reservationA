@@ -39,7 +39,7 @@ public class AccountService {
 			return dao.countByMail(mail) > 0;
 		}
 	}
-	
+
 	// ========================================
 	// S0031：アカウント登録
 	// ========================================
@@ -57,7 +57,7 @@ public class AccountService {
 	public List<Account> searchAccounts(
 			String name,
 			String mail,
-			Integer role) throws SQLException {
+			int role) throws SQLException {
 		try (Connection conn = ds.getConnection()) {
 			AccountsDAO dao = new AccountsDAO(conn);
 			return dao.search(name, mail, role);
@@ -199,7 +199,6 @@ public class AccountService {
 			//findByMailはmailの入力値と合致するデータベースの1行を取ってくる
 			return dao.findByMail(mail);
 		}
-
 	}
 
 	// ========================================
@@ -224,7 +223,17 @@ public class AccountService {
 			return account != null && account.getRole() != 99;
 		}
 	}
-
+	
+	// ========================================
+	// S0043：当人以外に管理者がいるかどうかチェック
+	// ========================================
+	public boolean hasOtherAdmin(int accountId)
+			throws SQLException{
+		try(Connection conn = ds.getConnection()){
+			AccountsDAO dao = new AccountsDAO(conn);
+			return dao.countAdminExcept(accountId) > 0;
+		}
+	}
 
 
 	// ========================================
