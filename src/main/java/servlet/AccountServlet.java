@@ -2,8 +2,9 @@ package servlet;
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -16,6 +17,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import exception.ValidationException;
 import model.Account;
 import service.AccountService;
 import service.ReservationService;
@@ -231,32 +233,30 @@ public class AccountServlet extends HttpServlet {
 		String passwordConfirm = request.getParameter("passwordConfirm");
 		String roleStr = request.getParameter("role");
 
-		// ② ValidationExceptionを使って入力チェック
-//		ValidationException validator = new ValidationException();
-//		List<String> errorList = validator.getValidate(name, mail, password, passwordConfirm, roleStr);
-//TODO Please update this ValidationException part to align with master!
+		// ② staticメソッドなので new せずにクラス名から呼ぶ。戻り値はMap
+		Map<String, String> errors =
+				ValidationException.getValidate(name, mail, password, passwordConfirm, roleStr);
 		
 		// ③メールアドレス重複チェック
-//		try {
-//			AccountService service = new AccountService(dataSource);
-//			if (errorList.isEmpty() && service.isMailDuplicate(mail)) {
-//				errorList.add("このメールアドレスは既に登録されています。");
-//			}
-//		} catch (SQLException e) {
-//			throw new ServletException(e);
-//		}
-//		
-//		// ④ エラーが1つでもあればS0030へ戻す
-//		if (!errorList.isEmpty()) {
-//			request.setAttribute("errorList", errorList); // エラーメッセージ
-//			request.setAttribute("name", name); // 入力値を戻す
-//			request.setAttribute("mail", mail);
-//			request.setAttribute("role", roleStr);
-//			// パスワードは戻さない（空欄で再表示）
-//			request.getRequestDispatcher("/WEB-INF/views/S0030form.jsp")
-//					.forward(request, response);
-//			return;
-//		}
+		try {
+			AccountService service = new AccountService(dataSource);
+			if (!errors.containsKey("mail") && service.isMailDuplicate(mail)) {
+				errors.put("mail", "このメールアドレスは既に登録されています。");
+			}
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
+		
+		// ④ エラーが1つでもあればS0030へ戻す
+		if (!errors.isEmpty()) {
+			request.setAttribute("errors", errors);
+			request.setAttribute("name", name);
+			request.setAttribute("mail", mail);
+			request.setAttribute("role", roleStr);
+			request.getRequestDispatcher("/WEB-INF/views/S0030form.jsp")
+					.forward(request, response);
+			return;
+		}
 
 		//roleの部分をInteger.ParseIntにしないといけない！
 		int role = Integer.parseInt(roleStr);
@@ -300,10 +300,10 @@ public class AccountServlet extends HttpServlet {
 			if (service.isMailDuplicate(mail)) {
 				removeNewAccount(session);
 
-				List<String> errorList = new ArrayList<>();
-				errorList.add("このメールアドレスは既に登録されています。");
+				Map<String, String> errors = new LinkedHashMap<>();
+				errors.put("mail", "このメールアドレスは既に登録されています。");
 
-				request.setAttribute("errorList", errorList);
+				request.setAttribute("errors", errors);
 				request.setAttribute("name", name);
 				request.setAttribute("mail", mail);
 				request.setAttribute("role", String.valueOf(role));
