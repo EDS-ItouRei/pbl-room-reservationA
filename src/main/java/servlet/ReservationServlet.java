@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -19,6 +20,8 @@ import jakarta.servlet.http.HttpSession;
 import exception.ValidationException;
 import model.Account;
 import model.Reservation;
+import model.ReservationWithNames;
+import model.Room;
 import service.ReservationService;
 
 @WebServlet("/reservations")
@@ -44,11 +47,11 @@ public class ReservationServlet extends HttpServlet {
 
 		//actionの初期値を設定する
 		String action = request.getParameter("action");
-		
+
 		if (action == null) {
 			action = "";
 		}
-		
+
 		//この部分のactionは、new(新規登録）S0010
 		switch (action) {
 
@@ -81,14 +84,74 @@ public class ReservationServlet extends HttpServlet {
 			HttpServletResponse response)
 			throws ServletException, IOException {
 
-		request.getRequestDispatcher("/WEB-INF/views/S0020search.jsp")
-				.forward(request, response);
+		//会議室及び予約者のプルダウンをサービスメソッドを導入する！
+		try {
+			ReservationService reservationService = new ReservationService(dataSource);
+
+			List<Account> accountList = reservationService.findAllAccounts();
+			List<Room> roomList = reservationService.findAllRooms();
+
+			request.setAttribute("accountList", accountList);
+			request.setAttribute("roomList", roomList);
+
+			request.getRequestDispatcher("/WEB-INF/views/S0020search.jsp").forward(request, response);
+
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
+
 	}
 
 	//S0021 予約検索結果一覧
 	private void showList(HttpServletRequest request,
 			HttpServletResponse response)
 			throws ServletException, IOException {
+
+		//検索があるかないかでそれぞれ別途に判断する
+		String roomIdStr = request.getParameter("room_id");
+		String startDateStr = request.getParameter("startDate");
+		String endDateStr = request.getParameter("endDate");
+		String accountIdStr = request.getParameter("account_id");
+
+		//int型の場合の初期値は、0のため、0で初期化をする必要がある。 - ちなみにこの部分は追加部分のため、条件検索の際に必須ではない。
+		int roomId = 0;
+		LocalDate startDate = null;
+		LocalDate endDate = null;
+		int accountId = 0;
+
+		//入力されていたら分岐をしていくという方法を取っていく！
+		if (roomIdStr != null && !roomIdStr.isBlank()) {
+			roomId = Integer.parseInt(roomIdStr);
+		}
+
+		if (startDateStr != null && !startDateStr.isBlank()) {
+			startDate = LocalDate.parse(startDateStr);
+		}
+
+		if (endDateStr != null && !endDateStr.isBlank()) {
+			endDate = LocalDate.parse(endDateStr);
+		}
+
+		if (accountIdStr != null && !accountIdStr.isBlank()) {
+			accountId = Integer.parseInt(accountIdStr);
+		}
+
+		//ここからは、サービスクラスの呼び出し
+		try {
+
+			ReservationService reservationService = new ReservationService(dataSource);
+			List<ReservationWithNames> ReservationWithNamesList = reservationService.findBySerach(roomId, startDate,
+					endDate, accountId);
+
+			//検索結果を使えるようにsetAttributeする！
+			request.setAttribute("ReservationWithNames", ReservationWithNamesList);
+
+			request.getRequestDispatcher("/WEB-INF/views/S0021list.jsp").forward(request, response);
+
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
+
 	}
 
 	//S0022 予約詳細

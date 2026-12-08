@@ -79,8 +79,7 @@ public class LoginServlet extends HttpServlet {
 
 			// メールアドレスからアカウントを取得
 			Account account = as.login(mail);
-			
-			
+
 			//アカウントの存在チェック
 			if (account == null) {
 				request.setAttribute("errorMessage", "メールアドレスまたはパスワードが正しくありません。");
@@ -88,7 +87,7 @@ public class LoginServlet extends HttpServlet {
 						.forward(request, response);
 				return;
 			}
-			
+
 			//パスワード不一致
 			if (!account.getPassword().equals(password)) {
 				request.setAttribute("errorMessage", "メールアドレスまたはパスワードが正しくありません。");
@@ -96,14 +95,14 @@ public class LoginServlet extends HttpServlet {
 						.forward(request, response);
 				return;
 			}
-			
+
 			//ログイン成功
 			HttpSession session = request.getSession();
-					
-			session.setAttribute("loginAccount",account);
-			
-			response.sendRedirect(request.getContextPath()+ "/dashboard");
-			
+
+			session.setAttribute("loginAccount", account);
+
+			response.sendRedirect(request.getContextPath() + "/dashboard");
+
 		} catch (SQLException e) {
 			throw new ServletException("ログイン処理中にデータベースエラーが発生しました", e);
 		}
