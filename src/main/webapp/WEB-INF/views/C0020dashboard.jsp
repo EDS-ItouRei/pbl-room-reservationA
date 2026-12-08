@@ -25,46 +25,62 @@
 	</p>
 	<h2>自分の今後の予定</h2>
 
-	<table border="1">
-		<tr>
-			<th>利用日</th>
-			<th>時間</th>
-			<th>会議室</th>
-			<th>件名</th>
-			<th>操作</th>
-		</tr>
+	<c:choose>
+		<c:when test="${not empty c0020List }">
+			<table border="1">
+				<tr>
+					<th>利用日</th>
+					<th>時間</th>
+					<th>会議室</th>
+					<th>件名</th>
+					<th>操作</th>
+				</tr>
 
-		<c:forEach var="c" items="${c0020List}">
-			<tr>
-				<td><c:out value="${c.reservationDate }" /></td>
-				<td><c:out value="${c.startTime }" /> <c:out
-						value="${c.endTime }" /></td>
-				<td><c:out value="${c.roomName }" /></td>
-				<td><c:out value="${c.purpose }" /></td>
-				<td><a href=""></a><a href=""></a></td>
-			</tr>
-		</c:forEach>
+				<c:forEach var="c" items="${c0020List}">
+					<tr>
+						<td><c:out value="${c.reservationDate }" /></td>
+						<td><c:out value="${c.startTime }" /> <c:out
+								value="${c.endTime }" /></td>
+						<td><c:out value="${c.roomName }" /></td>
+						<td><c:out value="${c.purpose }" /></td>
+						<td><a href=""></a><a href=""></a></td>
+					</tr>
+				</c:forEach>
 
-	</table>
+			</table>
+		</c:when>
+
+		<c:otherwise>
+			<p>
+				<c:out value="${schedule }" />
+			</p>
+		</c:otherwise>
+
+	</c:choose>
 
 	<br>
 
 	<h2>メニュー</h2>
 
 	<div>
-		<a href="">予約登録</a>
+		<!-- S0010へ -->
+		<a href="${pageContext.request.contextPath}/reservations?action=new">予約登録</a>
 	</div>
 
 	<div>
-		<a href="">予約検索</a>
+		<!-- S0020へ -->
+		<a
+			href="${pageContext.request.contextPath}/reservations?action=search">予約検索</a>
 	</div>
 
 	<div>
-		<a href="">アカウント登録</a>
+		<!-- S0030へ -->
+		<a href="${pageContext.request.contextPath}/accounts?action=new">アカウント登録</a>
 	</div>
 
 	<div>
-		<a href="">アカウント検索</a>
+		<!-- S0040へ -->
+		<a href="${pageContext.request.contextPath}/accounts?action=search">アカウント検索</a>
 	</div>
 
 
