@@ -1,47 +1,53 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-    <!DOCTYPE html>
-    <html>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>アカウント詳細編集</title>
+</head>
+<body>
 
-    <head>
-        <meta charset="UTF-8">
-        <title>アカウント詳細編集</title>
-    </head>
+	<h1>アカウント詳細編集</h1>
+	<p>アカウント情報を編集します。パスワードは入力した場合のみ変更されます。</p>
 
-    <body>
+	<%-- S0043キャンセル時は backAccount、それ以外は account を表示 --%>
+	<c:set var="acc" value="${not empty backAccount ? backAccount : account}" />
 
-        <h1>アカウント詳細編集</h1>
-        <p>アカウント情報を編集します。パスワードは入力した場合のみ変更されます。</p>
+	<c:if test="${not empty errormessage}">
+		<p style="color: red;"><c:out value="${errormessage}" /></p>
+	</c:if>
 
-        <form action="editConfirm" method="post">
+	<form action="${pageContext.request.contextPath}/accounts" method="post">
+		<input type="hidden" name="action" value="editConfirm">
 
-            <label for="name">氏名</label><br>
-            <input type="text" id="name" name="name" required><br>
+		<label for="name">氏名</label><br>
+		<input type="text" id="name" name="name" value="<c:out value='${acc.name}'/>"><br>
 
-            <label for="email">メールアドレス</label><br>
-            <input type="email" id="email" name="email" required><br>
+		<label for="mail">メールアドレス</label><br>
+		<input type="text" id="mail" name="mail" value="<c:out value='${acc.mail}'/>"><br>
 
-            <label for="password">パスワード（変更する場合のみ）</label><br>
-            <input type="password" id="password" name="password"><br>
+		<%-- パスワードは常に空欄で表示 --%>
+		<label for="password">パスワード（変更する場合のみ）</label><br>
+		<input type="password" id="password" name="password"><br>
 
-            <label for="passwordConfirm">パスワード（確認）</label><br>
-            <input type="passwordConfirm" id="passwordConfirm" name="passwordConfirm" placeholder="空欄の場合は変更なし"><br>
+		<label for="passwordConfirm">パスワード（確認）</label><br>
+		<input type="password" id="passwordConfirm" name="passwordConfirm" placeholder="空欄の場合は変更なし"><br>
 
-            <label for="role">ロール</label><br>
-            <select name="role" id="role" required>
-                <option value="2">一般</option>
-                <option value="1">総務</option>
-                <option value="99">管理者</option>
-            </select>
-            <br>
-            <p>総務が総務・一般のアカウントを編集する場合、選択肢は「総務」「一般」だけになる（管理者への昇格はできない）。変更前が管理者のアカウントでは現在値として「管理者」も表示され、総務・一般への降格を選べる。管理者が0人になる変更はできない。
-            </p>
-            <br>
-            <button>更新</button>
-            <a href="/accounts?action=search">キャンセル</a>
+		<label for="role">ロール</label><br>
+		<select name="role" id="role">
+			<option value="2" ${acc.role == 2 ? 'selected' : ''}>一般</option>
+			<option value="1" ${acc.role == 1 ? 'selected' : ''}>総務</option>
+			<%-- 管理者：操作者が管理者、または変更前が管理者の場合のみ表示 --%>
+			<c:if test="${loginAccount.role == 99 || beforeRole == 99}">
+				<option value="99" ${acc.role == 99 ? 'selected' : ''}>管理者</option>
+			</c:if>
+		</select>
+		<br><br>
 
-        </form>
+		<button type="submit">更新</button>
+		<a href="${pageContext.request.contextPath}/accounts?action=list">キャンセル</a>
+	</form>
 
-
-    </body>
-
-    </html>
+</body>
+</html>
