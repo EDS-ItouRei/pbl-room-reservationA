@@ -139,5 +139,14 @@ public class ReservationService {
 			return new RoomsDAO(conn).findById(roomId);
 		}
 	}
+	
+	// S0023 編集用予約取得
+	public Reservation getReservationForEdit(int id) throws SQLException {
+
+	    try (Connection conn = dataSource.getConnection()) {
+	        ReservationsDAO dao = new ReservationsDAO(conn);
+	        return dao.findReservationById(id);
+	    }
+	}
 
 }

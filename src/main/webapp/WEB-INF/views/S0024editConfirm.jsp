@@ -1,12 +1,68 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
+<%@ page contentType="text/html; charset=UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
 <!DOCTYPE html>
-<html>
+<html lang="ja">
 <head>
-<meta charset="UTF-8">
-<title>Insert title here</title>
+    <meta charset="UTF-8">
+    <title>予約編集確認</title>
 </head>
 <body>
+
+<h2>予約編集確認</h2>
+
+<p>以下の内容で予約を更新します。よろしいですか？</p>
+
+<table border="1">
+    <tr>
+        <th>会議室</th>
+        <td><c:out value="${room.roomName}" /></td>
+    </tr>
+    <tr>
+        <th>利用日</th>
+        <td><c:out value="${reservation.reservationDate}" /></td>
+    </tr>
+    <tr>
+        <th>開始時刻</th>
+        <td><c:out value="${reservation.startTime}" /></td>
+    </tr>
+    <tr>
+        <th>終了時刻</th>
+        <td><c:out value="${reservation.endTime}" /></td>
+    </tr>
+    <tr>
+        <th>利用人数</th>
+        <td><c:out value="${reservation.attendees}" /></td>
+    </tr>
+    <tr>
+        <th>件名</th>
+        <td><c:out value="${reservation.purpose}" /></td>
+    </tr>
+    <tr>
+        <th>備考</th>
+        <td><c:out value="${reservation.note}" /></td>
+    </tr>
+</table>
+
+<br>
+
+<!-- 更新確定 -->
+<form action="${pageContext.request.contextPath}/reservations"
+      method="post" style="display:inline;">
+
+    <input type="hidden" name="action" value="update">
+
+    <button type="submit">更新確定</button>
+</form>
+
+<!-- 戻る -->
+<form action="${pageContext.request.contextPath}/reservations"
+      method="post" style="display:inline;">
+
+    <input type="hidden" name="action" value="editBack">
+
+    <button type="submit">戻る</button>
+</form>
 
 </body>
 </html>

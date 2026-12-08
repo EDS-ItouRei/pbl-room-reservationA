@@ -200,28 +200,50 @@ public class ReservationsDAO {
 	public void update(Reservation reservation)
 			throws SQLException {
 		String sql = "UPDATE reservations SET"
-				+ " room_id = ?, reservation_date = ?, start_time = ?, end_time = ?,"
-				+ " attendees = ?, purpose = ?, note = ?"
-				+ " WHERE reservation_id = ?";
+	            + " room_id = ?,"
+	            + " reservation_date = ?,"
+	            + " start_time = ?,"
+	            + " end_time = ?,"
+	            + " attendees = ?,"
+	            + " purpose = ?,"
+	            + " note = ?"
+	            + " WHERE reservation_id = ?";
 
-		try (PreparedStatement ps = conn.prepareStatement(sql)) {
-			ps.setInt(1, reservation.getRoomId());
-			ps.setObject(2, reservation.getReservationDate());
-			ps.setObject(3, reservation.getStartTime());
-			ps.setObject(4, reservation.getEndTime());
-			ps.setInt(5, reservation.getAttendees());
-			ps.setString(6, reservation.getPurpose());
-			ps.setString(7, reservation.getNote());
-			ps.setInt(8, reservation.getReservationId());
-			ps.executeUpdate();
-		}
+	    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+	        ps.setInt(1, reservation.getRoomId());
+	        ps.setObject(2, reservation.getReservationDate());
+	        ps.setObject(3, reservation.getStartTime());
+	        ps.setObject(4, reservation.getEndTime());
+	        ps.setInt(5, reservation.getAttendees());
+	        ps.setString(6, reservation.getPurpose());
+	        ps.setString(7, reservation.getNote());
+	        ps.setInt(8, reservation.getReservationId());
+
+	        int count = ps.executeUpdate();
+
+	        if (count == 0) {
+	            throw new SQLException("更新対象の予約が見つかりません。");
+	        }
+	    }
 		
 	}
 
 	// S0025 予約削除
 	public void delete(int id) throws SQLException {
 
-		// TODO
+		 String sql = "DELETE FROM reservations WHERE reservation_id = ?";
+
+		    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+		        ps.setInt(1, id);
+
+		        int count = ps.executeUpdate();
+
+		        if (count == 0) {
+		            throw new SQLException("削除対象の予約が見つかりません。");
+		        }
+		    }
 	}
 
 	// S0044 アカウントに紐づく予約件数
@@ -230,6 +252,37 @@ public class ReservationsDAO {
 
 		// TODO
 		return 0;
+	}
+	
+	
+	// S0023 編集用予約詳細取得
+	public Reservation findReservationById(int id) throws SQLException {
+
+	    String sql = "SELECT * FROM reservations WHERE reservation_id = ?";
+
+	    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+	        ps.setInt(1, id);
+
+	        try (ResultSet rs = ps.executeQuery()) {
+
+	            if (rs.next()) {
+	                return new Reservation(
+	                        rs.getInt("reservation_id"),
+	                        rs.getInt("room_id"),
+	                        rs.getInt("account_id"),
+	                        rs.getObject("reservation_date", LocalDate.class),
+	                        rs.getObject("start_time", LocalTime.class),
+	                        rs.getObject("end_time", LocalTime.class),
+	                        rs.getInt("attendees"),
+	                        rs.getString("purpose"),
+	                        rs.getString("note")
+	                );
+	            }
+	        }
+	    }
+
+	    return null;
 	}
 
 }

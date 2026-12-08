@@ -35,9 +35,30 @@ public class RoomsDAO {
 
 	// S0010・S0023 会議室ID検索
 	public Room findById(int id) throws SQLException {
+		
+		
+		String sql = "SELECT * FROM rooms WHERE room_id = ?";
 
-		// TODO
-		return null;
+	    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+	        ps.setInt(1, id);
+
+	        try (ResultSet rs = ps.executeQuery()) {
+
+	            if (rs.next()) {
+	                return new Room(
+	                    rs.getInt("room_id"),
+	                    rs.getString("room_name"),
+	                    rs.getInt("capacity"),
+	                    rs.getString("floor"),
+	                    rs.getInt("active_flg")
+	                );
+	            }
+	        }
+	    }
+
+	    return null;
+
 	}
 
 }
