@@ -25,18 +25,18 @@
 			<th>予約者</th>
 		</tr>
 
+		<c:forEach var="r" items="${ReservationWithNames}">
+			<tr>
+				<td><button>
+						<a href="">詳細</a>
+					</button>
+					<button>
+						<a href="">編集</a>
+					</button>
+					<button>
+						<a href="">削除</a></td>
+				</button>
 
-		<tr>
-			<td><button>
-					<a href="">詳細</a>
-				</button>
-				<button>
-					<a href="">編集</a>
-				</button>
-				<button>
-					<a href="">削除</a></td>
-			</button>
-			<c:forEach var="r" items="${ReservationWithNames}">
 				<td><c:out value="${r.reservationDate}" /></td>
 				<td><c:out value="${r.startTime }" />-<c:out
 						value="${r.endTime }" /></td>
@@ -44,7 +44,7 @@
 				<td><c:out value="${r.attendees }" /></td>
 				<td><c:out value="${r.purpose }" /></td>
 				<td><c:out value="${r.name }" /></td>
-		</tr>
+			</tr>
 
 		</c:forEach>
 
