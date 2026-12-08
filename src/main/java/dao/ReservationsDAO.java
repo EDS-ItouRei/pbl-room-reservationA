@@ -116,7 +116,16 @@ public class ReservationsDAO {
 	public List<ReservationWithNames> findUpcomingByAccount(int accountId)
 			throws SQLException {
 
-		// TODO
+		List<ReservationWithNames> reservationList = new ArrayList<>();
+
+		String sql = "SELECT r.reservation_date, r.start_time, r.end_time,"
+				+ " r.purpose, rm.room_name,"
+				+ " FROM reservations r"
+				+ " JOIN rooms rm ON r.room_id = rm.room_id"
+				+ " JOIN accounts a ON r.account_id = a.account_id"
+				+ " WHERE 1 = 1"
+				+ " ORDER BY r.reservation_date, r.start_time";
+
 		return new ArrayList<>();
 	}
 
