@@ -118,12 +118,17 @@ public class ReservationsDAO {
 
 		List<ReservationWithNames> reservationList = new ArrayList<>();
 
+		//今後の予定のSQLの部分で、「ANDで現在の日より後」かつ「該当日と同じなら、終了時刻が現在時刻よりも前」！
 		String sql = "SELECT r.reservation_date, r.start_time, r.end_time,"
 				+ " r.purpose, rm.room_name"
 				+ " FROM reservations r"
 				+ " JOIN rooms rm ON r.room_id = rm.room_id"
 				+ " JOIN accounts a ON r.account_id = a.account_id"
 				+ " WHERE r.account_id = ?"
+				+ " AND ("
+				+ "   r.reservation_date > CURRENT_DATE"
+				+ "   OR (r.reservation_date = CURRENT_DATE AND r.end_time > CURRENT_TIME)"
+				+ " )"
 				+ " ORDER BY r.reservation_date, r.start_time";
 
 		try (PreparedStatement ps = conn.prepareStatement(sql)) {
