@@ -1,12 +1,46 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
+	pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt"%>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions"%>
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Insert title here</title>
+<title>S0041jsp here</title>
 </head>
 <body>
+
+	<h1>アカウント検索結果一覧</h1>
+
+	<table border="1">
+
+		<tr>
+			<th>操作</th>
+			<th>アカウントID</th>
+			<th>氏名</th>
+			<th>メールアドレス</th>
+			<th>ロール</th>
+		</tr>
+
+		<c:forEach var="a" items="${accountList }">
+			<tr>
+				<td><c:if test="${sessionScope.loginAccount.role == 99}">
+						<a href="">編集 </a>
+					</c:if></td>
+
+				<td><c:out value="${a.accountId }" /></td>
+				<td><c:out value="${a.name }" /></td>
+				<td><c:out value="${a.mail }" /></td>
+				<td><c:choose>
+						<c:when test="${a.role == 1 }">総務</c:when>
+						<c:when test="${a.role == 2 }">一般</c:when>
+						<c:when test="${a.role == 99 }">管理者</c:when>
+					</c:choose></td>
+			</tr>
+		</c:forEach>
+
+	</table>
 
 </body>
 </html>

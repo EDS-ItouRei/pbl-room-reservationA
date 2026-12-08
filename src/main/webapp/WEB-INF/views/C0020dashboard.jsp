@@ -8,5 +8,7 @@
 </head>
 <body>
 
+<a href="${pageContext.request.contextPath}/accounts?action=search">確認ページ</a>
+
 </body>
 </html>

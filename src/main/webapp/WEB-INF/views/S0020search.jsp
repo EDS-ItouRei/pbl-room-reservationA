@@ -13,12 +13,26 @@
 
 	<h1>予約検索</h1>
 
-	<form action="" method="get">
+	<form action="${pageContext.request.contextPath}/reservations"
+		method="get">
+
+		<!-- actionをURLに記載するのはよくないので、<input>からデータを取得する！ -->
+
+		<input type="hidden" name="action" value="list">
 
 		<div>
-			<label for="a">会議室</label> <input type="text" id="a" name="roomName"
-				value="指定なし">
+			<label for="d">会議室</label> <select name="room_id" id="d">
+				<option value="">指定なし</option>
+
+				<c:forEach var="room" items="${roomList}">
+					<option value="${room.roomId}">
+						<c:out value="${room.roomName }" />
+					</option>
+				</c:forEach>
+			</select>
 		</div>
+
+
 
 		<div>
 			<label for="b">利用日(from)</label> <input type="date" id="b"
@@ -30,19 +44,28 @@
 				name="endDate" value="">
 		</div>
 
+
 		<div>
-			<label for="d">予約者</label> <input type="text" id="d" name="name"
-				value="">
+			<label for="a">予約者</label> <select name="account_id" id="a">
+
+				<option value="">指定なし</option>
+				<c:forEach var="account" items="${accountList}">
+					<option value="${account.accountId}">
+						<c:out value="${account.name }" />
+					</option>
+
+				</c:forEach>
+
+			</select>
 		</div>
 
 		<div>
-			<button type="submit">
-				<a href=""> 🔎検索 </a>
-			</button>
+			<button type="submit">🔎検索</button>
 		</div>
 
+		<!-- type="reset"にするだけで、記載している内容がすべてクリアされる！ -->
 		<div>
-			<a href="${pageContext}">✨クリア</a>
+			<button type="reset">✨クリア</button>
 		</div>
 
 	</form>

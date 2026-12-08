@@ -26,8 +26,8 @@ public class RoomsDAO {
 		try (PreparedStatement ps = conn.prepareStatement(sql);
 				ResultSet rs = ps.executeQuery()) {
 			while (rs.next()) {
-				list.add(new Room(rs.getInt(""), rs.getString(""),
-						rs.getInt(""), rs.getString(""), rs.getInt("")));
+				list.add(new Room(rs.getInt("room_id"), rs.getString("room_name"),
+						rs.getInt("capacity"), rs.getString("floor"), rs.getInt("active_flg")));
 			}
 		}
 		return list;
