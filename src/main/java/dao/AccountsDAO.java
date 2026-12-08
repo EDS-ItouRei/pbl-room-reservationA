@@ -211,15 +211,44 @@ public class AccountsDAO {
 
 	// S0043 アカウント更新（パスワード変更なし）
 	public void update(Account account) throws SQLException {
+		String sql ="""
+				UPDATE accounts
+				SET name = ?, mail = ?, role = ?
+				WHERE account_id = ?
+				""";
+		
+		try (PreparedStatement ps = conn.prepareStatement(sql)){
+			
+			ps.setString(1, account.getName());
+			ps.setString(2, account.getMail());
+			ps.setInt(3, account.getRole());
+			ps.setInt(4, account.getAccountId());
+			
+			ps.executeUpdate();
+		}
 
-		// TODO
 	}
 
 	// S0043 アカウント更新（パスワード変更あり）
 	public void updateWithPassword(Account account)
 			throws SQLException {
+		String sql ="""
+				UPDATE accounts
+				SET name = ?, mail = ?, password = ?, role = ?
+				WHERE account_id = ?
+				""";
+		
+		try (PreparedStatement ps = conn.prepareStatement(sql)){
+			
+			ps.setString(1, account.getName());
+			ps.setString(2, account.getMail());
+			ps.setString(3, account.getPassword());
+			ps.setInt(4, account.getRole());
+			ps.setInt(5, account.getAccountId());
+			
+			ps.executeUpdate();
+		}
 
-		// TODO
 	}
 
 	// S0044 アカウント削除

@@ -362,6 +362,96 @@ public class AccountServlet extends HttpServlet {
 	//S0043 OK
 	private void update(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
+		
+		HttpSession session = request.getSession(false);
+		
+		//確認用セッション取り出し
+		Account afterAccount = (Account) session.getAttribute("editAccount");
+		
+		
+		//確認用アカウントの存在を確認
+		if(afterAccount==null) {
+			request.setAttribute("errormessage", "操作をやり直してください。");
+			request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
+				.forward(request, response);
+			
+			return;
+		}
+		
+		try {
+			AccountService as = new AccountService(dataSource);
+			
+			//DBから編集対象のアカウントを取得
+			Account beforeAccount = as.findById(afterAccount.getAccountId());
+			
+			//対象アカウントが存在するか
+			if(beforeAccount == null) {
+				request.setAttribute("errormessage", "指定されたアカウントが見つかりません。");
+				
+				request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
+					.forward(request, response);
+			
+				return;
+			}
+			
+			int afterRole = afterAccount.getRole();
+			
+			//ロールの確認
+			if(afterRole != 1 && afterRole != 2 && afterRole != 99) {
+				request.setAttribute("errormessage", "ロールを正しく選択してください。");
+				
+				request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
+					.forward(request, response);
+		
+				return;
+			}
+			//総務の管理者への変更を制限
+			Account loginAccount = (Account) session.getAttribute("loginAccount");
+			
+			if(loginAccount.getRole()== 1 && beforeAccount.getRole()!= 99 && afterAccount.getRole() == 99) {
+				request.setAttribute("errormessage", "総務は管理者への昇格はできません。");
+				
+				request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
+					.forward(request, response);
+		
+				return;
+			}
+			//最後の管理者の確認
+			if(beforeAccount.getRole() == 99 && afterAccount.getRole() != 99) {
+				boolean hasOtherAdmin = as.hasOtherAdmin(afterAccount.getAccountId());
+				
+				if(hasOtherAdmin == false) {
+					request.setAttribute("errormessage", "最後の管理者を降格することはできません。");
+					
+					request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
+						.forward(request, response);
+					
+					return;
+				}
+			}
+			//メールアドレスの重複の確認
+			boolean isMailDuplicateExcept = as.isMailDuplicateExcept(afterAccount.getMail(),afterAccount.getAccountId());
+			
+			if(isMailDuplicateExcept == true) {
+				request.setAttribute("errormessage", "このメールアドレスは既に登録されています。");
+				
+				request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
+					.forward(request, response);
+				
+				return;
+			}
+			//パスワードが入力されていた場合、されていない場合
+			String password = afterAccount.getPassword();
+			
+			if(password == null || password.isBlank()) {
+				as.updateWithoutPassword(afterAccount);
+			}else {
+				as.updateWithPassword(afterAccount);
+			}
+			
+		}catch(SQLException e) {
+			throw new ServletException(e);
+		}
 		//処理
 		response.sendRedirect(request.getContextPath() + "/dashboard");
 	}

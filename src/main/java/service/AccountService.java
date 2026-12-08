@@ -223,6 +223,18 @@ public class AccountService {
 			return account != null && account.getRole() != 99;
 		}
 	}
+	
+	// ========================================
+	// S0043：当人以外に管理者がいるかどうかチェック
+	// ========================================
+	public boolean hasOtherAdmin(int accountId)
+			throws SQLException{
+		try(Connection conn = ds.getConnection()){
+			AccountsDAO dao = new AccountsDAO(conn);
+			return dao.countAdminExcept(accountId) > 0;
+		}
+	}
+
 
 	// ========================================
 	// S0044：アカウント削除
