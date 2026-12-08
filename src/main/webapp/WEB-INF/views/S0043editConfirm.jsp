@@ -1,48 +1,65 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
+	pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core"%>
-    
+
 <!DOCTYPE html>
-<html>
+<html lang="ja">
 <head>
 <meta charset="UTF-8">
 <title>アカウント詳細編集確認</title>
 </head>
 <body>
 
-<h1>アカウント詳細編集確認</h1>
+	<h2>アカウント詳細編集確認</h2>
 
-<p>変更後のアカウント情報を確認します。内容に誤りがなければ「OK」を押して更新を確定してください。</p>
+	<p>変更後のアカウント情報を確認します。 内容に誤りがなければ「OK」を押して更新を確定してください。</p>
 
-<label>氏名</label>
-<c:out value="${sessionScope.editAccount.name}" />
+	<table border="1">
+		<tr>
+			<th>氏名</th>
+			<td><c:out value="${sessionScope.editAccount.name}" /></td>
+		</tr>
 
-<label>メールアドレス</label>
-<c:out value="${sessionScope.editAccount.mail}"></c:out>
+		<tr>
+			<th>メールアドレス</th>
+			<td><c:out value="${sessionScope.editAccount.mail}" /></td>
+		</tr>
 
-<label>ロール</label>
+		<tr>
+			<th>ロール</th>
+			<td><c:choose>
+					<c:when test="${sessionScope.editAccount.role == 1}">
+                    総務
+                </c:when>
+					<c:when test="${sessionScope.editAccount.role == 2}">
+                    一般
+                </c:when>
+					<c:when test="${sessionScope.editAccount.role == 99}">
+                    管理者
+                </c:when>
+				</c:choose></td>
+		</tr>
+	</table>
 
-<c:choose>
-	<c:when test="${sessionScope.editAccount.role == 1}">総務</c:when>
-	<c:when test="${sessionScope.editAccount.role == 2}">一般</c:when>
-	<c:when test="${sessionScope.editAccount.role == 99}">管理者</c:when>
+	<br>
 
-</c:choose>
+	<!-- 更新確定 -->
+	<form action="${pageContext.request.contextPath}/accounts"
+		method="post" style="display: inline;">
 
-<!-- OK -->
-<form action="${pageContext.request.contextPath}/accounts" method="post">
+		<input type="hidden" name="action" value="update">
 
-	<button type="submit" name="action" value="update">OK</button>
+		<button type="submit">OK</button>
+	</form>
 
-</form>
+	<!-- キャンセル -->
+	<form action="${pageContext.request.contextPath}/accounts"
+		method="post" style="display: inline;">
 
-<!-- キャンセル -->
-<form action="${pageContext.request.contextPath}/accounts"
-      method="post">
+		<input type="hidden" name="action" value="editBack">
 
-    <button type="submit" name="action" value="editBack">キャンセル</button>
-
-</form>
+		<button type="submit">キャンセル</button>
+	</form>
 
 </body>
 </html>
