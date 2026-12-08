@@ -6,7 +6,7 @@
         type="javax.sql.DataSource"
         factory="org.apache.tomcat.dbcp.dbcp2.BasicDataSourceFactory"
         driverClassName="com.mysql.cj.jdbc.Driver"
-        url="jdbc:mysql://localhost:3306/meeting_room_reservation?characterEncoding=UTF-8&amp;connectionTimeZone=Asia/Tokyo&amp;forceConnectionTimeZoneToSession=true&amp;connectTimeout=5000&amp;socketTimeout=10000"
+        url="jdbc:mysql://localhost:3306/meeting_room_reservation?characterEncoding=UTF-8&amp;connectionTimeZone=%2B09:00&amp;forceConnectionTimeZoneToSession=true&amp;connectTimeout=5000&amp;socketTimeout=10000"
         username="root"
         password="Exeo_202611"
         maxTotal="10"

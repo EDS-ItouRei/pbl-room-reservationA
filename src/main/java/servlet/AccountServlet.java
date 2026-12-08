@@ -1,6 +1,7 @@
 package servlet;
 
 import java.io.IOException;
+import java.sql.SQLException;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -27,7 +28,6 @@ public class AccountServlet extends HttpServlet {
 	public void init() throws ServletException {
 		try {
 			dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/meetingRoomDb");
-			AccountService accountService = new AccountService(dataSource);
 		} catch (NamingException e) {
 			throw new ServletException("該当するデータベースが見つかりません！", e);
 		}
@@ -84,23 +84,44 @@ public class AccountServlet extends HttpServlet {
 				.forward(request, response);
 	}
 
-	//S0042 アカウント詳細編集
+	//S0042 アカウント詳細編集（画面表示）
 	private void showEdit(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
-		//処理
-		
-		// ① parse "id" → if it fails: errormessage + forward to S0041, then return
-		// ② Account account = accountService.findById(id);
-//		    null → same error as ①, then return
-		// ③ session.setAttribute("accountId", id);
-//		    session.setAttribute("editAccount", account);
-//		    session.removeAttribute("afterAccount");   // clear leftovers from an earlier edit
-		// ④ forward to S0042edit.jsp
-		//指定されたアカウントが見つかりません。一覧から選び直してください。
-		
+
+		AccountService service = new AccountService(dataSource);
+
+		// ① account_id の形式確認（数値以外・未指定 → S0041へ戻す）
+		int accountId;
+		try {
+			accountId = Integer.parseInt(request.getParameter("id"));
+		} catch (NumberFormatException e) {
+			backToList(request, response);
+			return;
+		}
+
+		// ② 対象アカウントの存在確認（削除済み等 → S0041へ戻す）
+		Account account;
+		try {
+			account = service.findById(accountId);
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
+		if (account == null) {
+			backToList(request, response);
+			return;
+		}
+
+		// ③ 編集対象をセッションに保存（S0043と共通の名前）
+		HttpSession session = request.getSession();
+		session.setAttribute("accountId", accountId);
+		session.setAttribute("editAccount", account);
+		session.removeAttribute("afterAccount"); // 前回の編集内容を消す
+
+		// ④ S0042を表示
 		request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
 				.forward(request, response);
 	}
+
 
 	//S0044 アカウント詳細削除確認
 	private void showDelConfirm(HttpServletRequest request,
@@ -177,7 +198,7 @@ public class AccountServlet extends HttpServlet {
 	// ③ Account after = new Account(accountId, name, mail, password, role);
 	// ④ Account login = (Account) session.getAttribute("loginAccount");
 	// ⑤ String error = accountService.validateEdit(after, passwordConfirm, login.getRole());
-	// ⑥ session.setAttribute("afterAccount", after);   // the JSP redisplays it on error; S0043 uses it on success
+	// ⑥ session.setAttribute("editAccount", after);   // the JSP redisplays it on error; S0043 uses it on success
 	// ⑦ error != null → request.setAttribute("errormessage", error);
 //	                   forward S0042edit.jsp; return
 	// ⑧ no error → forward S0043editConfirm.jsp
@@ -207,7 +228,16 @@ public class AccountServlet extends HttpServlet {
 		//処理
 		response.sendRedirect(request.getContextPath() + "/dashboard");
 	}
-
+	
+	//S0042〜S0044共通：対象アカウントが見つからない → S0041へ戻す
+	private void backToList(HttpServletRequest request,
+			HttpServletResponse response) throws ServletException, IOException {
+		request.setAttribute("errormessage",
+				"指定されたアカウントが見つかりません。一覧から選び直してください。");
+		request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
+				.forward(request, response);
+	}
+	
 	//総務(1)・管理者(99)だけ使える。未ログインは /login、一般(2)は /dashboard へ
 	private boolean canManageAccounts(HttpServletRequest request,
 			HttpServletResponse response) throws IOException {
