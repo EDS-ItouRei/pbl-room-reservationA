@@ -52,7 +52,7 @@
 
     <input type="hidden" name="action" value="update">
 
-    <button type="submit">更新確定</button>
+    <button type="submit">OK</button>
 </form>
 
 <!-- 戻る -->

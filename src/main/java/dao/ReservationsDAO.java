@@ -123,9 +123,39 @@ public class ReservationsDAO {
 	// S0022 予約詳細取得
 	public ReservationWithNames findById(int id)
 			throws SQLException {
+		
+		 String sql = """
+			        SELECT r.*, rm.room_name, a.name
+			        FROM reservations r
+			        JOIN rooms rm ON r.room_id = rm.room_id
+			        JOIN accounts a ON r.account_id = a.account_id
+			        WHERE r.reservation_id = ?
+			        """;
 
-		// TODO
-		return null;
+			    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+			        ps.setInt(1, id);
+
+			        try (ResultSet rs = ps.executeQuery()) {
+
+			            if (rs.next()) {
+
+			                return new ReservationWithNames(
+			                    rs.getInt("reservation_id"),
+			                    rs.getDate("reservation_date").toLocalDate(),
+			                    rs.getTime("start_time").toLocalTime(),
+			                    rs.getTime("end_time").toLocalTime(),
+			                    rs.getInt("attendees"),
+			                    rs.getString("purpose"),
+			                    rs.getInt("account_id"),
+			                    rs.getString("room_name"),
+			                    rs.getString("name")
+			                );
+			            }
+
+			            return null;
+			        }
+			    }
 	}
 
 	// S0022～S0025 予約者ID取得

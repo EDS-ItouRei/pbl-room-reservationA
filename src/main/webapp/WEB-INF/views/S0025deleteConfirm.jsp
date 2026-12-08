@@ -7,6 +7,7 @@
     <meta charset="UTF-8">
     <title>予約削除確認</title>
 </head>
+
 <body>
 
 <h2>予約削除確認</h2>
@@ -14,30 +15,42 @@
 <p>以下の予約を削除してもよろしいですか？</p>
 
 <table border="1">
+
     <tr>
         <th>会議室</th>
-        <td><c:out value="${reservation.roomName}" /></td>
+        <td><c:out value="${room.roomName}" /></td>
     </tr>
-    <tr>
-        <th>予約者</th>
-        <td><c:out value="${reservation.accountName}" /></td>
-    </tr>
+
     <tr>
         <th>利用日</th>
         <td><c:out value="${reservation.reservationDate}" /></td>
     </tr>
+
     <tr>
-        <th>時間</th>
-        <td>
-            <c:out value="${reservation.startTime}" />
-            ～
-            <c:out value="${reservation.endTime}" />
-        </td>
+        <th>開始時刻</th>
+        <td><c:out value="${reservation.startTime}" /></td>
     </tr>
+
+    <tr>
+        <th>終了時刻</th>
+        <td><c:out value="${reservation.endTime}" /></td>
+    </tr>
+
+    <tr>
+        <th>利用人数</th>
+        <td><c:out value="${reservation.attendees}" /></td>
+    </tr>
+
     <tr>
         <th>件名</th>
         <td><c:out value="${reservation.purpose}" /></td>
     </tr>
+
+    <tr>
+        <th>備考</th>
+        <td><c:out value="${reservation.note}" /></td>
+    </tr>
+
 </table>
 
 <br>
@@ -52,6 +65,7 @@
            value="${reservation.reservationId}">
 
     <button type="submit">削除確定</button>
+
 </form>
 
 <!-- キャンセル -->
