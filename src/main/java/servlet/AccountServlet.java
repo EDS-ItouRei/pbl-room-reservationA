@@ -31,6 +31,7 @@ public class AccountServlet extends HttpServlet {
 	public void init() throws ServletException {
 		try {
 			dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/meetingRoomDb");
+			AccountService accountService = new AccountService(dataSource);
 		} catch (NamingException e) {
 			throw new ServletException("該当するデータベースが見つかりません！", e);
 		}
@@ -144,6 +145,16 @@ public class AccountServlet extends HttpServlet {
 	private void showEdit(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
 		//処理
+		
+		// ① parse "id" → if it fails: errormessage + forward to S0041, then return
+		// ② Account account = accountService.findById(id);
+//		    null → same error as ①, then return
+		// ③ session.setAttribute("accountId", id);
+//		    session.setAttribute("editAccount", account);
+//		    session.removeAttribute("afterAccount");   // clear leftovers from an earlier edit
+		// ④ forward to S0042edit.jsp
+		//指定されたアカウントが見つかりません。一覧から選び直してください。
+		
 		request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
 				.forward(request, response);
 	}
@@ -332,6 +343,18 @@ public class AccountServlet extends HttpServlet {
 	private void showEditConfirm(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
 		//処理
+		// ① int accountId = (from session "accountId")
+//	    Take it from the session, not the form, so a user can't change the hidden field
+//	    and edit someone else's account.
+	// ② read name, mail, role, password, passwordConfirm
+	// ③ Account after = new Account(accountId, name, mail, password, role);
+	// ④ Account login = (Account) session.getAttribute("loginAccount");
+	// ⑤ String error = accountService.validateEdit(after, passwordConfirm, login.getRole());
+	// ⑥ session.setAttribute("afterAccount", after);   // the JSP redisplays it on error; S0043 uses it on success
+	// ⑦ error != null → request.setAttribute("errormessage", error);
+//	                   forward S0042edit.jsp; return
+	// ⑧ no error → forward S0043editConfirm.jsp
+		
 		request.getRequestDispatcher("/WEB-INF/views/S0043editConfirm.jsp")
 				.forward(request, response);
 	}
