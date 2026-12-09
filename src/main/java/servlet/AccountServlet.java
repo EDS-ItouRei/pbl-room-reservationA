@@ -99,12 +99,24 @@ public class AccountServlet extends HttpServlet {
 	private void showList(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
 
+		//一旦、セッションからint accountIdを取得するため、書いた！
+		HttpSession session = request.getSession(false);
+		Account loginUser = (session != null) ? (Account) session.getAttribute("loginAccount") : null;
+		if (loginUser == null) {
+			response.sendRedirect(request.getContextPath() + "/login");
+			return;
+		}
+
+		// (追加)セッションからログイン者の権限とアカウントIDを取り出す！
+		int role = loginUser.getRole();
+		int accountId = loginUser.getAccountId();
+
 		String name = request.getParameter("account_name");
 		String mail = request.getParameter("account_mail");
 		String roleStr = request.getParameter("role");
 
-		//条件分岐なので、初期化をしてあげる必要がある！
-		int role = 0;
+		// (追加)プルダウン用の検索条件として初期化
+		int searchRole = 0;
 
 		//名前が空白の場合！
 		if (name != null && name.isBlank()) {
@@ -118,7 +130,7 @@ public class AccountServlet extends HttpServlet {
 
 		//roleの設定
 		if (roleStr != null && !roleStr.isBlank()) {
-			role = Integer.parseInt(roleStr);
+			searchRole = Integer.parseInt(roleStr);
 		}
 
 		//ここからは、サービスクラスの呼び出しを行う！
@@ -126,7 +138,7 @@ public class AccountServlet extends HttpServlet {
 
 			AccountService accountService = new AccountService(dataSource);
 
-			List<Account> accountList = accountService.searchAccounts(name, mail, role);
+			List<Account> accountList = accountService.searchAccounts(name, mail, searchRole, role, accountId);
 
 			//データが存在するかのチェックをしていた！
 			//System.out.println("検索件数：" + accountList.size());
@@ -180,7 +192,6 @@ public class AccountServlet extends HttpServlet {
 		request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
 				.forward(request, response);
 	}
-
 
 	//S0044 アカウント詳細削除確認
 	private void showDelConfirm(HttpServletRequest request,
@@ -628,7 +639,7 @@ public class AccountServlet extends HttpServlet {
 		//処理
 		response.sendRedirect(request.getContextPath() + "/dashboard");
 	}
-	
+
 	//S0042〜S0044共通：対象アカウントが見つからない → S0041へ戻す
 	private void backToList(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
@@ -637,7 +648,7 @@ public class AccountServlet extends HttpServlet {
 		request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
 				.forward(request, response);
 	}
-	
+
 	//総務(1)・管理者(99)だけ使える。未ログインは /login、一般(2)は /dashboard へ
 	private boolean canManageAccounts(HttpServletRequest request,
 			HttpServletResponse response) throws IOException {
