@@ -25,10 +25,13 @@
 
 		<c:forEach var="a" items="${accountList }">
 			<tr>
-				<td><c:if test="${sessionScope.loginAccount.role == 99}">
-						<a href="">編集 </a>
+				<td><a
+					href="${pageContext.request.contextPath}/accounts?action=edit&&id=${a.accountId}">編集
+				</a> <c:if test="${loginAccount.accountId != a.accountId }">
+						<a
+							href="${pageContext.request.contextPath}/accounts?action=delConfirm&&id=${a.accountId}">削除
+						</a>
 					</c:if></td>
-
 				<td><c:out value="${a.accountId }" /></td>
 				<td><c:out value="${a.name }" /></td>
 				<td><c:out value="${a.mail }" /></td>

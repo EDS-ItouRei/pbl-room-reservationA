@@ -43,7 +43,11 @@
 								value="${c.endTime }" /></td>
 						<td><c:out value="${c.roomName }" /></td>
 						<td><c:out value="${c.purpose }" /></td>
-						<td><a href=""></a><a href=""></a></td>
+
+						<td>
+							<!-- アカウント管理の詳細 --> <a
+							href="${pageContext.request.contextPath}/reservations?action=detail&id=${c.reservationId}">詳細</a>
+						</td>
 					</tr>
 				</c:forEach>
 
@@ -52,7 +56,7 @@
 
 		<c:otherwise>
 			<p>
-				<c:out value="${schedule }" />
+				<c:out value="${schedule}" />
 			</p>
 		</c:otherwise>
 
@@ -75,23 +79,20 @@
 
 	<div>
 		<!-- S0030へ -->
-		<a href="${pageContext.request.contextPath}/accounts?action=new">アカウント登録</a>
+		<!-- 要件定義上、アカウント管理は総務・管理者のみが行えるようになる！ -->
+		<c:if test="${loginAccount.role == 1 || loginAccount.role == 99 }">
+			<a href="${pageContext.request.contextPath}/accounts?action=new">アカウント登録</a>
+		</c:if>
 	</div>
 
 	<div>
 		<!-- S0040へ -->
-		<a href="${pageContext.request.contextPath}/accounts?action=search">アカウント検索</a>
+		<!-- 上記の要件定義上、同様の内容！ -->
+		<c:if test="${loginAccount.role == 1 || loginAccount.role == 99 }">
+			<a href="${pageContext.request.contextPath}/accounts?action=search">アカウント検索</a>
+		</c:if>
 	</div>
 
 
-	<h2>会議室ごとの本日の空き状況</h2>
-
-
-
-
-
-
-	<hr>
-	<a href="${pageContext.request.contextPath}/accounts?action=search">確認ページ</a>
 </body>
 </html>

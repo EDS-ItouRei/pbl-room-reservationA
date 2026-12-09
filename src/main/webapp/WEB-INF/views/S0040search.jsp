@@ -10,8 +10,7 @@
 
 	<h1>アカウント検索</h1>
 
-	<form action="${pageContext.request.contextPath}/accounts"
-		method="get">
+	<form action="${pageContext.request.contextPath}/accounts" method="get">
 
 		<input type="hidden" name="action" value="list">
 

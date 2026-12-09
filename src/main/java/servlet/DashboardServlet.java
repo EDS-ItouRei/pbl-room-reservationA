@@ -44,6 +44,9 @@ public class DashboardServlet extends HttpServlet {
 			return;
 		}
 
+		//消さなくてもエラーにはなりませんが、if (loginUser == null) { ... } のリダイレクト処理は消してスッキリさせるのが一般的です。
+		//ただし、その下にある loginUser.getAccountId() を使うために、セッションから loginUser を取り出す2行だけは残す必要があります。
+
 		try {
 			//サービスクラスの呼び出し
 			ReservationService reservationService = new ReservationService(dataSource);

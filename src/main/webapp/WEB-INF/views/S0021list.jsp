@@ -13,42 +13,59 @@
 
 	<h1>検索結果</h1>
 
-	<table border="1">
+	<c:choose>
+		<c:when test="${not empty ReservationWithNames }">
 
-		<tr>
-			<th>操作</th>
-			<th>利用日</th>
-			<th>時間</th>
-			<th>会議室</th>
-			<th>予約人数</th>
-			<th>件名</th>
-			<th>予約者</th>
-		</tr>
+			<table border="1">
 
-		<c:forEach var="r" items="${ReservationWithNames}">
-			<tr>
-				<td><button>
-						<a href="">詳細</a>
-					</button>
-					<button>
-						<a href="">編集</a>
-					</button>
-					<button>
-						<a href="">削除</a></td>
-				</button>
+				<tr>
+					<th>操作</th>
+					<th>利用日</th>
+					<th>時間</th>
+					<th>会議室</th>
+					<th>予約人数</th>
+					<th>件名</th>
+					<th>予約者</th>
+				</tr>
 
-				<td><c:out value="${r.reservationDate}" /></td>
-				<td><c:out value="${r.startTime }" />-<c:out
-						value="${r.endTime }" /></td>
-				<td><c:out value="${r.roomName}" /></td>
-				<td><c:out value="${r.attendees }" /></td>
-				<td><c:out value="${r.purpose }" /></td>
-				<td><c:out value="${r.name }" /></td>
-			</tr>
+				<c:forEach var="r" items="${ReservationWithNames}">
+					<tr>
+						<td>
+							<button>
+								<a
+									href="${pageContext.request.contextPath}/reservations?action=detail&id=${r.reservationId}">詳細</a>
+							</button>
+							<button>
+								<a
+									href="${pageContext.request.contextPath}/reservations?action=edit&id=${r.reservationId}">編集</a>
+							</button>
+							<button>
+								<a
+									href="${pageContext.request.contextPath}/reservations?action=delConfirm&id=${r.reservationId}">削除</a>
+							</button>
+						</td>
 
-		</c:forEach>
 
-	</table>
+						<td><c:out value="${r.reservationDate}" /></td>
+						<td><c:out value="${r.startTime }" />-<c:out
+								value="${r.endTime }" /></td>
+						<td><c:out value="${r.roomName}" /></td>
+						<td><c:out value="${r.attendees }" /></td>
+						<td><c:out value="${r.purpose }" /></td>
+						<td><c:out value="${r.name }" /></td>
+					</tr>
+
+				</c:forEach>
+
+			</table>
+		</c:when>
+
+		<c:otherwise>
+			<p style="color: red;">
+				<c:out value="${errorMessage }" />
+			</p>
+		</c:otherwise>
+	</c:choose>
 
 </body>
 </html>
