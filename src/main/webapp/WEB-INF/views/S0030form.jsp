@@ -53,7 +53,7 @@
         <span class="error"><c:out value="${errors.passwordConfirm}"/></span>
       </c:if>
     </p>
-
+    
     <!-- ロール（戻ってきた値と同じ選択肢に selected を付ける） -->
     <p>
       <label for="role">ロール：</label>
