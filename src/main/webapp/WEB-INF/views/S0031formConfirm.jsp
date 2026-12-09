@@ -36,7 +36,7 @@
   </table>
 
   <form action="${pageContext.request.contextPath}/accounts" method="post">
-    <button type="submit" name="action" value="insert">OK</button>
+    <button type="submit" name="action" value="insert">登録する</button>
     <button type="submit" name="action" value="newBack">キャンセル</button>
   </form>
 </body>
