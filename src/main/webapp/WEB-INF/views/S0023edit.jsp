@@ -31,7 +31,7 @@
     <input type="hidden" name="reservationId"
            value="${reservation.reservationId}">
 
-    <!-- 会議室 -->
+    <!- - 会議室 -->
     <p>
         会議室：
 
