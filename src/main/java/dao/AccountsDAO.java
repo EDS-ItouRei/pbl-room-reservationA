@@ -58,23 +58,23 @@ public class AccountsDAO {
 	// S0040 アカウント検索
 	public List<Account> search(String name, String mail, int searchRole)
 			throws SQLException {
- 
+
 		List<Account> searchList = new ArrayList<>();
- 
+
 		StringBuilder sql = new StringBuilder();
- 
+
 		sql.append("SELECT account_id, name, mail, role FROM accounts");
 		sql.append(" WHERE 1 = 1");
- 
+
 		//検索条件が該当しない場合は！
 		if (name != null) {
 			sql.append(" AND name like ?");
 		}
- 
+
 		if (mail != null) {
 			sql.append(" AND mail = ?");
 		}
- 
+
 		// 1. 画面のプルダウンで権限が選ばれていたら絞り込む（未選択＝0ならスキップ）
 		if (searchRole != 0) {
 			sql.append(" AND role = ?");
@@ -84,43 +84,32 @@ public class AccountsDAO {
 		//			sql.append(" AND account_id = ?");
 		//		}
 
-=======
- 
-		if (role != 99) {
-			sql.append(" AND account_id = ?");
-		}
- 
->>>>>>> d6e2d238f9df51eceb19731689fba0edcf5891d9
+		//		if (role != 99) {
+		//			sql.append(" AND account_id = ?");
+		//		}
+
 		sql.append(" ORDER BY account_id asc");
- 
+
 		try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
- 
+
 			int index = 1;
- 
+
 			if (name != null) {
 				ps.setString(index++, "%" + name + "%");
 			}
- 
+
 			if (mail != null) {
 				ps.setString(index++, mail);
 			}
- 
+
 			if (searchRole != 0) {
 				ps.setInt(index++, searchRole);
 			}
-<<<<<<< HEAD
 
-//			if (role != 99) {
-//				ps.setInt(index++, accountId);
-//			}
+			//			if (role != 99) {
+			//				ps.setInt(index++, accountId);
+			//			}
 
-=======
- 
-			if (role != 99) {
-				ps.setInt(index++, accountId);
-			}
- 
->>>>>>> d6e2d238f9df51eceb19731689fba0edcf5891d9
 			try (ResultSet rs = ps.executeQuery()) {
 				while (rs.next()) {
 					searchList.add(new Account(rs.getInt("account_id"), rs.getString("name"),
