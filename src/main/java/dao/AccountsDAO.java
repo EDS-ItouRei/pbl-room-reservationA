@@ -261,8 +261,23 @@ public class AccountsDAO {
  
 	// S0044 アカウント削除
 	public void delete(int id) throws SQLException {
+		 String sql = """
+			        DELETE FROM accounts
+			        WHERE account_id = ?
+			        """;
+
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+			ps.setInt(1, id);
+
+			int count = ps.executeUpdate();
+
+			if (count == 0) {
+				throw new SQLException(
+						"削除対象のアカウントが見つかりません。");
+			 }
+		}
  
-		// TODO
 	}
 }
  

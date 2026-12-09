@@ -260,6 +260,8 @@ public class AccountServlet extends HttpServlet {
 			request.setAttribute("errormessage", "このアカウントには予約が存在するため削除できません。");
 		}
 		
+		request.setAttribute("account", account);
+		
 		request.getRequestDispatcher("/WEB-INF/views/S0044deleteConfirm.jsp")
 				.forward(request, response);
 	}
@@ -636,7 +638,87 @@ public class AccountServlet extends HttpServlet {
 	//S0044 OK
 	private void delete(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
-		//処理
+		
+		AccountService service = new AccountService(dataSource);
+		 
+		//accountIdの形式確認（数値であり、指定されているか）
+		int accountId;
+		
+		try {
+		    accountId = Integer.parseInt(request.getParameter("id"));
+		} catch (NumberFormatException e) {
+
+		    request.setAttribute("errormessage",
+		        "指定されたアカウントが見つかりません。一覧から選び直してください。");
+
+		    request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
+		        .forward(request, response);
+
+		    return;
+		}
+		//アカウントの確認
+		Account account;
+
+		try {
+		    account = service.findById(accountId);
+		    
+		    if(account == null) {
+		    			request.setAttribute("errormessage", "指定されたアカウントが見つかりません。一覧から選び直してください。");
+		    			
+		    			  request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
+		    		        .forward(request, response);
+		    			  
+		    			  return;
+		    }
+		} catch (SQLException e) {
+		    throw new ServletException(e);
+		}
+		
+		HttpSession session = request.getSession(false);
+		
+		Account loginAccount = (Account) session.getAttribute("loginAccount");
+		
+		//削除対象がログイン中の利用者か確認
+		if(loginAccount.getAccountId() == account.getAccountId()) {
+			request.setAttribute("errormessage", "自分自身のアカウントは削除できません。");
+		}
+		
+		//削除対象のアカウントが管理者か確認
+		if(account.getRole() == 99) {
+			request.setAttribute("errormessage", "管理者アカウントは削除できません。先にロールを変更してください。");
+		}
+		
+		//削除対象のアカウントに予約があるかどうか確認
+		ReservationService reservationService = new ReservationService(dataSource);
+		
+		int reservationCount;
+		
+		try {
+			 reservationCount = reservationService.hasReservations(accountId);
+		}catch(SQLException e){
+			 throw new ServletException(e);
+		}
+		if(reservationCount >= 1) {
+			request.setAttribute("errormessage", "このアカウントには予約が存在するため削除できません。");
+		}
+		
+		// エラーがある場合は削除しない
+		if (request.getAttribute("errormessage") != null) {
+
+		    request.setAttribute("account", account);
+
+		    request.getRequestDispatcher("/WEB-INF/views/S0044deleteConfirm.jsp")
+		        .forward(request, response);
+
+		    return;
+		}
+		
+		try {
+			service.delete(accountId);
+		}catch(SQLException e){
+			 throw new ServletException(e);
+		}
+		
 		response.sendRedirect(request.getContextPath() + "/dashboard");
 	}
 
