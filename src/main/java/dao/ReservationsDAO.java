@@ -27,7 +27,7 @@ public class ReservationsDAO {
 	//予約者
 
 	//引数の条件は、入力した内容のみという事なので、分岐の＋－がある！
-	public List<ReservationWithNames> search(int roomId, LocalDate startDay,
+	public List<ReservationWithNames> search(int role, int roomId, LocalDate startDay,
 			LocalDate endDay, int accountId) throws SQLException {
 
 		StringBuilder sql = new StringBuilder();
@@ -51,6 +51,10 @@ public class ReservationsDAO {
 				+ " 1 = 1");
 
 		//入力されている内容だけ条件を追加させていく！
+		if (role != 99) {
+			sql.append(" and role = ?");
+		}
+
 		if (roomId != 0) {
 			sql.append(" and r.room_id = ?");
 		}
@@ -69,6 +73,13 @@ public class ReservationsDAO {
 			sql.append(" and r.account_id = ?");
 		}
 
+		//現在日及び現在時間より後のものを作成する！
+		sql.append(" AND (");
+		sql.append("   r.reservation_date > CURRENT_DATE");
+		sql.append("   OR (r.reservation_date = CURRENT_DATE AND r.end_time > CURRENT_TIME)");
+		sql.append(" )");
+		//今回追加した部分
+
 		sql.append(" order by r.reservation_date, r.start_time");
 
 		List<ReservationWithNames> reservationList = new ArrayList<>();
@@ -77,6 +88,10 @@ public class ReservationsDAO {
 
 			//条件を追加した行くために、int indexを作成する！
 			int index = 1;
+
+			if (role != 99) {
+				ps.setInt(index++, role);
+			}
 
 			if (roomId != 0) {
 				ps.setInt(index++, roomId);
@@ -119,7 +134,7 @@ public class ReservationsDAO {
 		List<ReservationWithNames> reservationList = new ArrayList<>();
 
 		//今後の予定のSQLの部分で、「ANDで現在の日より後」かつ「該当日と同じなら、終了時刻が現在時刻よりも前」！
-		String sql = "SELECT r.reservation_date, r.start_time, r.end_time,"
+		String sql = "SELECT r.reservation_id , r.reservation_date, r.start_time, r.end_time,"
 				+ " r.purpose, rm.room_name"
 				+ " FROM reservations r"
 				+ " JOIN rooms rm ON r.room_id = rm.room_id"
@@ -137,6 +152,7 @@ public class ReservationsDAO {
 			try (ResultSet rs = ps.executeQuery()) {
 				while (rs.next()) {
 					reservationList.add(new ReservationWithNames(
+							rs.getInt("reservation_id"),
 							rs.getObject("reservation_date", LocalDate.class),
 							rs.getObject("start_time", LocalTime.class),
 							rs.getObject("end_time", LocalTime.class),
@@ -152,39 +168,38 @@ public class ReservationsDAO {
 	// S0022 予約詳細取得
 	public ReservationWithNames findById(int id)
 			throws SQLException {
-		
-		 String sql = """
-			        SELECT r.*, rm.room_name, a.name
-			        FROM reservations r
-			        JOIN rooms rm ON r.room_id = rm.room_id
-			        JOIN accounts a ON r.account_id = a.account_id
-			        WHERE r.reservation_id = ?
-			        """;
 
-			    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+		String sql = """
+				SELECT r.*, rm.room_name, a.name
+				FROM reservations r
+				JOIN rooms rm ON r.room_id = rm.room_id
+				JOIN accounts a ON r.account_id = a.account_id
+				WHERE r.reservation_id = ?
+				""";
 
-			        ps.setInt(1, id);
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
-			        try (ResultSet rs = ps.executeQuery()) {
+			ps.setInt(1, id);
 
-			            if (rs.next()) {
+			try (ResultSet rs = ps.executeQuery()) {
 
-			                return new ReservationWithNames(
-			                    rs.getInt("reservation_id"),
-			                    rs.getDate("reservation_date").toLocalDate(),
-			                    rs.getTime("start_time").toLocalTime(),
-			                    rs.getTime("end_time").toLocalTime(),
-			                    rs.getInt("attendees"),
-			                    rs.getString("purpose"),
-			                    rs.getInt("account_id"),
-			                    rs.getString("room_name"),
-			                    rs.getString("name")
-			                );
-			            }
+				if (rs.next()) {
 
-			            return null;
-			        }
-			    }
+					return new ReservationWithNames(
+							rs.getInt("reservation_id"),
+							rs.getDate("reservation_date").toLocalDate(),
+							rs.getTime("start_time").toLocalTime(),
+							rs.getTime("end_time").toLocalTime(),
+							rs.getInt("attendees"),
+							rs.getString("purpose"),
+							rs.getInt("account_id"),
+							rs.getString("room_name"),
+							rs.getString("name"));
+				}
+
+				return null;
+			}
+		}
 	}
 
 	// S0022～S0025 予約者ID取得
@@ -259,50 +274,50 @@ public class ReservationsDAO {
 	public void update(Reservation reservation)
 			throws SQLException {
 		String sql = "UPDATE reservations SET"
-	            + " room_id = ?,"
-	            + " reservation_date = ?,"
-	            + " start_time = ?,"
-	            + " end_time = ?,"
-	            + " attendees = ?,"
-	            + " purpose = ?,"
-	            + " note = ?"
-	            + " WHERE reservation_id = ?";
+				+ " room_id = ?,"
+				+ " reservation_date = ?,"
+				+ " start_time = ?,"
+				+ " end_time = ?,"
+				+ " attendees = ?,"
+				+ " purpose = ?,"
+				+ " note = ?"
+				+ " WHERE reservation_id = ?";
 
-	    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
-	        ps.setInt(1, reservation.getRoomId());
-	        ps.setObject(2, reservation.getReservationDate());
-	        ps.setObject(3, reservation.getStartTime());
-	        ps.setObject(4, reservation.getEndTime());
-	        ps.setInt(5, reservation.getAttendees());
-	        ps.setString(6, reservation.getPurpose());
-	        ps.setString(7, reservation.getNote());
-	        ps.setInt(8, reservation.getReservationId());
+			ps.setInt(1, reservation.getRoomId());
+			ps.setObject(2, reservation.getReservationDate());
+			ps.setObject(3, reservation.getStartTime());
+			ps.setObject(4, reservation.getEndTime());
+			ps.setInt(5, reservation.getAttendees());
+			ps.setString(6, reservation.getPurpose());
+			ps.setString(7, reservation.getNote());
+			ps.setInt(8, reservation.getReservationId());
 
-	        int count = ps.executeUpdate();
+			int count = ps.executeUpdate();
 
-	        if (count == 0) {
-	            throw new SQLException("更新対象の予約が見つかりません。");
-	        }
-	    }
-		
+			if (count == 0) {
+				throw new SQLException("更新対象の予約が見つかりません。");
+			}
+		}
+
 	}
 
 	// S0025 予約削除
 	public void delete(int id) throws SQLException {
 
-		 String sql = "DELETE FROM reservations WHERE reservation_id = ?";
+		String sql = "DELETE FROM reservations WHERE reservation_id = ?";
 
-		    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
-		        ps.setInt(1, id);
+			ps.setInt(1, id);
 
-		        int count = ps.executeUpdate();
+			int count = ps.executeUpdate();
 
-		        if (count == 0) {
-		            throw new SQLException("削除対象の予約が見つかりません。");
-		        }
-		    }
+			if (count == 0) {
+				throw new SQLException("削除対象の予約が見つかりません。");
+			}
+		}
 	}
 
 	// S0044 アカウントに紐づく予約件数
@@ -312,36 +327,34 @@ public class ReservationsDAO {
 		// TODO
 		return 0;
 	}
-	
-	
+
 	// S0023 編集用予約詳細取得
 	public Reservation findReservationById(int id) throws SQLException {
 
-	    String sql = "SELECT * FROM reservations WHERE reservation_id = ?";
+		String sql = "SELECT * FROM reservations WHERE reservation_id = ?";
 
-	    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
-	        ps.setInt(1, id);
+			ps.setInt(1, id);
 
-	        try (ResultSet rs = ps.executeQuery()) {
+			try (ResultSet rs = ps.executeQuery()) {
 
-	            if (rs.next()) {
-	                return new Reservation(
-	                        rs.getInt("reservation_id"),
-	                        rs.getInt("room_id"),
-	                        rs.getInt("account_id"),
-	                        rs.getObject("reservation_date", LocalDate.class),
-	                        rs.getObject("start_time", LocalTime.class),
-	                        rs.getObject("end_time", LocalTime.class),
-	                        rs.getInt("attendees"),
-	                        rs.getString("purpose"),
-	                        rs.getString("note")
-	                );
-	            }
-	        }
-	    }
+				if (rs.next()) {
+					return new Reservation(
+							rs.getInt("reservation_id"),
+							rs.getInt("room_id"),
+							rs.getInt("account_id"),
+							rs.getObject("reservation_date", LocalDate.class),
+							rs.getObject("start_time", LocalTime.class),
+							rs.getObject("end_time", LocalTime.class),
+							rs.getInt("attendees"),
+							rs.getString("purpose"),
+							rs.getString("note"));
+				}
+			}
+		}
 
-	    return null;
+		return null;
 	}
 
 }

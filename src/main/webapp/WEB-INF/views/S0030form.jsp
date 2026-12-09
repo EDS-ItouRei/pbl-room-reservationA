@@ -1,7 +1,9 @@
 <!--アカウント登録用webページ-->
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
-
+<%@ taglib prefix="fn" uri="jakarta.tags.functions"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt"%>
 <head>
 <meta charset="UTF-8">
 <title>アカウント登録</title>
@@ -50,8 +52,7 @@
 				<option value="1" ${role == '1'  ? 'selected' : ''}>総務</option>
 				<option value="2" ${role == '2'  ? 'selected' : ''}>一般</option>
 				<option value="99" ${role == '99' ? 'selected' : ''}>管理者</option>
-			</select>
-			<span class="error">${errors.role}</span>
+			</select> <span class="error">${errors.role}</span>
 		</p>
 
 		<!-- 登録ボタン -->

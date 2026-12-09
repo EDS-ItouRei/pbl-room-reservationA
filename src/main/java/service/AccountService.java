@@ -57,10 +57,13 @@ public class AccountService {
 	public List<Account> searchAccounts(
 			String name,
 			String mail,
-			int role) throws SQLException {
+			int serachRole,
+			//ここもidの追加が必要なため、修正した！
+			int role,
+			int accountId) throws SQLException {
 		try (Connection conn = ds.getConnection()) {
 			AccountsDAO dao = new AccountsDAO(conn);
-			return dao.search(name, mail, role);
+			return dao.search(name, mail, serachRole, role, accountId);
 		}
 	}
 
@@ -72,12 +75,10 @@ public class AccountService {
 		try (Connection conn = ds.getConnection()) {
 			AccountsDAO dao = new AccountsDAO(conn);
 			return dao.findById(accountId);
-			
-			
-			
+
 		}
 	}
-	
+
 	// ========================================
 	// S0042：入力チェック（更新ボタン押下時）
 	// エラーなし → null／エラーあり → エラーメッセージ
@@ -89,9 +90,9 @@ public class AccountService {
 		String mail = after.getMail();
 		String password = after.getPassword();
 		int role = after.getRole();
-		
+
 		// --- A. 入力チェック（DB不要） ---
-		
+
 		// 氏名：必須・文字数
 		if (name == null || name.isBlank()) {
 			return "氏名を入力してください。";
@@ -99,7 +100,7 @@ public class AccountService {
 		if (name.length() > 20) {
 			return "氏名は20文字以内で入力してください。";
 		}
-		
+
 		// メール：必須・文字数・形式
 		if (mail == null || mail.isBlank()) {
 			return "メールアドレスを入力してください。";
@@ -110,7 +111,7 @@ public class AccountService {
 		if (mail.length() > 100) {
 			return "メールアドレスは100文字以内で入力してください。";
 		}
-		
+
 		// ロール：1 / 2 / 99 のいずれか
 		if (role == 0) {
 			return "ロールを選択してください。";
@@ -118,7 +119,7 @@ public class AccountService {
 		if (role != 1 && role != 2 && role != 99) {
 			return "ロールを正しく選択してください。";
 		}
-		
+
 		// パスワード：入力がある場合のみ → 文字数・形式・確認用と一致
 		boolean pwEntered = (password != null && !password.isEmpty())
 				|| (passwordConfirm != null && !passwordConfirm.isEmpty());
@@ -157,13 +158,13 @@ public class AccountService {
 			if (operatorRole == 1 && before.getRole() != 99 && role == 99) {
 				return "総務は管理者への昇格はできません。";
 			}
-			
+
 			// 1-12：最後の管理者は降格できない
 			if (before.getRole() == 99 && role != 99
 					&& dao.countAdminExcept(after.getAccountId()) == 0) {
 				return "最後の管理者を降格することはできません。";
 			}
-			
+
 		}
 
 		return null; // チェックOK
@@ -227,18 +228,17 @@ public class AccountService {
 			return account != null && account.getRole() != 99;
 		}
 	}
-	
+
 	// ========================================
 	// S0043：当人以外に管理者がいるかどうかチェック
 	// ========================================
 	public boolean hasOtherAdmin(int accountId)
-			throws SQLException{
-		try(Connection conn = ds.getConnection()){
+			throws SQLException {
+		try (Connection conn = ds.getConnection()) {
 			AccountsDAO dao = new AccountsDAO(conn);
 			return dao.countAdminExcept(accountId) > 0;
 		}
 	}
-
 
 	// ========================================
 	// S0044：アカウント削除

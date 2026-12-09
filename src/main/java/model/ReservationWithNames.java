@@ -31,8 +31,10 @@ public class ReservationWithNames {
 	}
 
 	//コンストラクタC0020
-	public ReservationWithNames(LocalDate reservationDate, LocalTime startTime, LocalTime endTime, String purpose,
+	public ReservationWithNames(int reservationId, LocalDate reservationDate, LocalTime startTime, LocalTime endTime,
+			String purpose,
 			String roomName) {
+		this.reservationId = reservationId;
 		this.reservationDate = reservationDate;
 		this.startTime = startTime;
 		this.endTime = endTime;
