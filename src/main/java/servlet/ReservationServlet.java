@@ -778,7 +778,7 @@ public class ReservationServlet extends HttpServlet {
 
 			// 予約一覧へ遷移
 			response.sendRedirect(request.getContextPath()
-					+ "/dashboardt");
+					+ "/dashboard");
 
 		} catch (SQLException e) {
 			throw new ServletException(e);
