@@ -1,16 +1,11 @@
 <!--アカウント登録用webページ-->
 <%@ page language="java" contentType="text/html; charset=UTF-8"
-<<<<<<< HEAD
 	pageEncoding="UTF-8"%>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt"%>
-=======
-    pageEncoding="UTF-8"%>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="ja">
->>>>>>> 0e9ac7f38b0d8f5f13144005c46b19c2cee13f2c
 <head>
   <meta charset="UTF-8">
   <title>アカウント登録</title>

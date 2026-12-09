@@ -225,8 +225,27 @@ public class ReservationsDAO {
 			LocalDate date,
 			LocalTime start,
 			LocalTime end) throws SQLException {
+		
+		String sql = "SELECT COUNT(*) FROM reservations"
+		+ " WHERE room_id = ?"          
+		+ " AND reservation_date = ?"   
+		+ " AND start_time < ?"         // 入力された新しい予約の終了時刻
+		+ " AND end_time > ?"	// 入力された新しい予約の開始時刻
+		;         
+		
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, roomId);
+			ps.setObject(2, date);
+			ps.setObject(3, end);     // ※3番目の?には「終了時刻」をset
+			ps.setObject(4, start);   
 
-		// TODO
+			try (ResultSet rs = ps.executeQuery()) {
+				if (rs.next()) {
+					return rs.getInt(1);
+				}
+			}
+		}
+
 		return 0;
 	}
 
@@ -266,9 +285,25 @@ public class ReservationsDAO {
 	// S0011 予約登録
 	public void insert(Reservation reservation)
 			throws SQLException {
+	
+	String sql = "INSERT INTO reservations"
+			+ " (room_id, account_id, reservation_date, start_time, end_time,"
+			+ " attendees, purpose, note)"
+			+ " VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
-		// TODO
+	try (PreparedStatement ps = conn.prepareStatement(sql)) {
+		ps.setInt(1, reservation.getRoomId());
+		ps.setInt(2, reservation.getAccountId());
+		ps.setObject(3, reservation.getReservationDate());
+		ps.setObject(4, reservation.getStartTime());
+		ps.setObject(5, reservation.getEndTime());
+		ps.setInt(6, reservation.getAttendees());
+		ps.setString(7, reservation.getPurpose());
+		ps.setString(8, reservation.getNote());
+		ps.executeUpdate();
 	}
+
+}
 
 	// S0024 予約更新
 	public void update(Reservation reservation)
