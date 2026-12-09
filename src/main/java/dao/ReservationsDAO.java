@@ -316,7 +316,13 @@ public class ReservationsDAO {
 		
 		try(PreparedStatement ps = conn.prepareStatement(sql)){
 			  ps.setInt(1, accountId);
+			  try(ResultSet rs = ps.executeQuery()){
+				  if(rs.next()) {
+					  return rs.getInt(1);
+				  }
+			  }
 		}
+		return 0;
 	}
 	
 	
