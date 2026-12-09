@@ -76,9 +76,21 @@ public class ReservationServlet extends HttpServlet {
 
 	//S0010（予約登録）
 	private void showNew(HttpServletRequest request,
-			HttpServletResponse reponse) throws ServletException, IOException {
-		//処理
+			HttpServletResponse response) throws ServletException, IOException {
 
+		try {
+			// ① 会議室プルダウン用の一覧を取得
+			ReservationService rs = new ReservationService(dataSource);
+			request.setAttribute("rooms", rs.findAllRooms());
+
+			// ② 利用日の初期値は「本日」
+			request.setAttribute("reservationDate", LocalDate.now().toString());
+			request.getRequestDispatcher("/WEB-INF/views/S0010form.jsp")
+					.forward(request, response);
+
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
 	}
 
 	// S0020 検索画面に遷移
@@ -419,14 +431,172 @@ public class ReservationServlet extends HttpServlet {
 
 	}
 
+	//S0010 → S0011 入力チェック・予約登録確認へ
 	private void showNewConfirm(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
-		//		処理
+
+		// ① ログイン中のアカウントを取得（予約者IDに使う）
+		HttpSession session = request.getSession();
+		Account loginAccount = (Account) session.getAttribute("loginAccount");
+
+		// ② 入力値を受け取る（JSPのname属性と同じ名前）
+		String roomIdStr = request.getParameter("roomId");
+		String dateStr = request.getParameter("reservationDate");
+		String startStr = request.getParameter("startTime");
+		String endStr = request.getParameter("endTime");
+		String attendeesStr = request.getParameter("attendees");
+		String purpose = request.getParameter("purpose");
+		String note = request.getParameter("note");
+
+		// ③ DBを使わない入力チェック（1-1〜1-9・1-11・1-12・1-14〜1-16）
+		Map<String, String> errors = ValidationException.validateReservation(
+				roomIdStr, dateStr, startStr, endStr, attendeesStr, purpose, note);
+
+		try {
+			ReservationService rs = new ReservationService(dataSource);
+
+			// ④-1 会議室の存在確認（会議室IDの形式が正しいときだけ）
+			Room room = null;
+			if (!errors.containsKey("roomId")) {
+				room = rs.findRoomById(Integer.parseInt(roomIdStr));
+				if (room == null) {
+					errors.put("roomId", "指定された会議室が見つかりません。選択し直してください。");
+				}
+			}
+
+			// ④-2 1-10 定員超過（会議室が存在し、人数が正しいときだけ）
+			if (room != null && !errors.containsKey("attendees")
+					&& Integer.parseInt(attendeesStr) > room.getCapacity()) {
+				errors.put("attendees", "予約人数が会議室の定員を超えています。");
+			}
+
+			// ④-3 1-13 重複予約（会議室・利用日・開始・終了がすべて正しいときだけ）
+			if (room != null
+					&& !errors.containsKey("reservationDate")
+					&& !errors.containsKey("startTime")
+					&& !errors.containsKey("endTime")
+					&& rs.isOverlapping(room.getRoomId(),
+							LocalDate.parse(dateStr),
+							LocalTime.parse(startStr),
+							LocalTime.parse(endStr)) > 0) {
+				errors.put("startTime", "指定した時間帯は既に予約が入っています。");
+			}
+
+			// ⑤ エラーがあればS0010へ戻す（送信値を再表示）
+			if (!errors.isEmpty()) {
+				request.setAttribute("errors", errors);
+				request.setAttribute("roomId", roomIdStr);
+				request.setAttribute("reservationDate", dateStr);
+				request.setAttribute("startTime", startStr);
+				request.setAttribute("endTime", endStr);
+				request.setAttribute("attendees", attendeesStr);
+				request.setAttribute("purpose", purpose);
+				request.setAttribute("note", note);
+				// 会議室プルダウンを作り直すため、一覧を再取得
+				request.setAttribute("rooms", rs.findAllRooms());
+
+				request.getRequestDispatcher("/WEB-INF/views/S0010form.jsp")
+						.forward(request, response);
+				return;
+			}
+
+			// ⑥ チェックOK → 予約情報を1つのオブジェクト(Reservation)にまとめてセッションに保存
+			//    reservation_idはAUTO_INCREMENTなので0
+			//    account_idは入力値ではなく、ログイン中のアカウントから取る
+			Reservation reservation = new Reservation(
+					0,
+					room.getRoomId(),
+					loginAccount.getAccountId(),
+					LocalDate.parse(dateStr),
+					LocalTime.parse(startStr),
+					LocalTime.parse(endStr),
+					Integer.parseInt(attendeesStr),
+					purpose,
+					note);
+
+			session.setAttribute("newReservation", reservation);
+			session.setAttribute("newReservationRoom", room); // S0011で会議室名を表示するため
+
+			request.getRequestDispatcher("/WEB-INF/views/S0011formConfirm.jsp")
+					.forward(request, response);
+
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
 	}
 
+	//S0011 OK（予約登録）
 	private void insert(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
 
+		// ① セッションから予約情報を取得
+		HttpSession session = request.getSession();
+		Reservation reservation = (Reservation) session.getAttribute("newReservation");
+
+		// ② セッションに予約情報がない場合
+		if (reservation == null) {
+			response.sendRedirect(
+					request.getContextPath() + "/reservations?action=new");
+			return;
+		}
+
+		try {
+			ReservationService rs = new ReservationService(dataSource);
+
+			// ③ 登録直前の予約重複チェック
+			if (rs.isOverlapping(
+					reservation.getRoomId(),
+					reservation.getReservationDate(),
+					reservation.getStartTime(),
+					reservation.getEndTime()) > 0) {
+
+				Map<String, String> errors = new LinkedHashMap<>();
+
+				errors.put("startTime",
+						"指定した時間帯は既に予約が入っています。");
+
+				// ④ 入力値をS0010へ戻す
+				request.setAttribute("errors", errors);
+				request.setAttribute("roomId", String.valueOf(reservation.getRoomId()));
+				request.setAttribute("reservationDate", reservation.getReservationDate().toString());
+				request.setAttribute("startTime", reservation.getStartTime().toString());
+				request.setAttribute("endTime", reservation.getEndTime().toString());
+				request.setAttribute("attendees", String.valueOf(reservation.getAttendees()));
+				request.setAttribute("purpose", reservation.getPurpose());
+				request.setAttribute("note", reservation.getNote());
+
+				// 会議室一覧を再取得
+				request.setAttribute("rooms", rs.findAllRooms());
+
+				// ⑤ セッションの登録用データを削除
+				session.removeAttribute("newReservation");
+				session.removeAttribute("newReservationRoom");
+
+				// S0010へ戻る
+				request.getRequestDispatcher(
+						"/WEB-INF/views/S0010form.jsp")
+						.forward(request, response);
+
+				return;
+			}
+
+			// ⑥ 予約登録
+			int count = rs.registerReservation(reservation);
+
+			if (count != 1) {
+				throw new ServletException("予約の登録に失敗しました。");
+			}
+
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
+
+		// ⑦ 登録成功後、セッションのデータを削除
+		session.removeAttribute("newReservation");
+		session.removeAttribute("newReservationRoom");
+
+		// ダッシュボードへ
+		response.sendRedirect(request.getContextPath() + "/dashboard");
 	}
 
 	private void showNewBack(HttpServletRequest request,

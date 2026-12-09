@@ -1,5 +1,8 @@
 package exception;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -29,6 +32,113 @@ public class ValidationException extends Exception {
         return Collections.unmodifiableMap(errors);
     }
     
+ 	// S0010 予約登録 入力チェック
+ 	public static Map<String, String> validateReservation(
+ 			String roomIdStr, String dateStr, String startStr, String endStr,
+ 			String attendeesStr, String purpose, String note) {
+
+ 		Map<String, String> errors = new LinkedHashMap<>();
+
+ 		// 会議室 
+        // 1-1 未選択
+ 		if (roomIdStr == null || roomIdStr.isBlank()) {
+ 			errors.put("roomId", "会議室を選択してください。");
+ 		// 選択された会議室が存在しない場合 
+ 		} else if (!roomIdStr.matches("\\d{1,9}")) {                 
+ 			errors.put("roomId", "会議室を正しく選択してください。");
+ 		}
+
+ 		// 利用日 
+ 		LocalDate date = null;
+ 		 // 1-2 未入力
+ 		if (dateStr == null || dateStr.isBlank()) {                 
+ 			errors.put("reservationDate", "利用日を入力してください。");
+ 		} else {
+ 			try {
+ 				// LocalDate型の〇月〇日という形式に変換
+ 				date = LocalDate.parse(dateStr); 
+ 			// 1-3 日付として不正ではないかどうか形式チェック(2/30など)
+ 			} catch (DateTimeParseException e) {                       
+ 				errors.put("reservationDate", "利用日を正しい形式で入力してください。");
+ 			}
+ 		}
+
+ 		// 開始時刻 
+ 		LocalTime start = null;
+ 		// 1-4 未入力
+ 		if (startStr == null || startStr.isBlank()) {                   
+ 			errors.put("startTime", "開始時刻を入力してください。");
+ 		} else {
+ 			try {
+ 				start = LocalTime.parse(startStr);                      
+ 			} catch (DateTimeParseException e) {                        
+ 				errors.put("startTime", "時刻を正しい形式で入力してください。");
+ 			}
+ 		}
+
+ 		// 終了時刻 
+ 		LocalTime end = null;
+ 		// 1-4 未入力
+ 		if (endStr == null || endStr.isBlank()) {                       
+ 			errors.put("endTime", "終了時刻を入力してください。");
+ 		} else {
+ 			try {
+ 				end = LocalTime.parse(endStr);
+ 			} catch (DateTimeParseException e) {                        
+ 				errors.put("endTime", "時刻を正しい形式で入力してください。");
+ 			}
+ 		}
+
+ 		// 1-6 終了時刻が開始時刻以下（同時刻を含む）※両方が正しい時刻のときだけ
+ 		if (start != null && end != null && !end.isAfter(start)) {
+ 			errors.put("endTime", "終了時刻は開始時刻より後にしてください。");
+ 		}
+ 		
+ 		// 1-14 過去日 ※利用日が正しい日付のとき
+ 		LocalDate today = LocalDate.now();
+ 		if (date != null && date.isBefore(today)) {
+ 			errors.put("reservationDate", "過去の日付は予約できません。");
+ 		}
+ 		// 1-15 当日で、開始時刻が現在時刻より前
+ 		else if (date != null && date.isEqual(today)
+ 				&& start != null && start.isBefore(LocalTime.now())) {
+ 			errors.put("startTime", "本日の予約は、現在時刻より後の開始時刻を指定してください。");
+ 		}
+
+ 		// 予約人数 
+ 		// 1-7 未入力
+ 		if (attendeesStr == null || attendeesStr.isBlank()) {           
+ 			errors.put("attendees", "予約人数を入力してください。");
+ 		} else {
+ 			try {
+ 				int attendees = Integer.parseInt(attendeesStr);
+ 				// 1-9 0以下
+ 				if (attendees <= 0) {                                   
+ 					errors.put("attendees", "予約人数は1以上で入力してください。");
+ 				}
+ 				// 1-8 数値以外
+ 			} catch (NumberFormatException e) {                         
+ 				errors.put("attendees", "予約人数は数値で入力してください。");
+ 			}
+ 		}
+
+ 		// 件名
+ 		// 1-11 未入力
+ 		if (purpose == null || purpose.isBlank()) {                     
+ 			errors.put("purpose", "件名を入力してください。");
+ 			// 1-12 100文字超
+ 		} else if (purpose.length() > 100) {                           
+ 			errors.put("purpose", "件名は100文字以内で入力してください。");
+ 		}
+
+ 		// 備考
+ 		// 1-16 400文字超
+ 		if (note != null && note.length() > 400) {                      
+ 			errors.put("note", "備考は400文字以内で入力してください。");
+ 		}
+
+ 		return errors;
+ 	}
     
  // S0023 予約編集入力チェック
  // S0023 予約編集入力チェック
