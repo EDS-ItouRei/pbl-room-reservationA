@@ -11,6 +11,9 @@
 </head>
 <body>
 
+    <jsp:include page="/WEB-INF/views/common/header.jsp" />
+    
+
 	<h1>ダッシュボード</h1>
 	<p>
 	<div>
