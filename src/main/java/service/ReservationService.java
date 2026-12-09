@@ -26,7 +26,7 @@ public class ReservationService {
 
 	//予約結果を返すメソッド(S0020(予約検索条件入力))
 	//ここ部分のコードを今から実装します！
-	public List<ReservationWithNames> findBySerach(int role, int roomId, LocalDate startDay, LocalDate endDay,
+	public List<ReservationWithNames> findBySerach(int roomId, LocalDate startDay, LocalDate endDay,
 			int accountId) throws SQLException {
 
 		try (Connection conn = dataSource.getConnection()) {
@@ -35,7 +35,7 @@ public class ReservationService {
 			ReservationsDAO dao = new ReservationsDAO(conn);
 
 			//returnしてあげる！
-			return dao.search(role, roomId, startDay, endDay, accountId);
+			return dao.search(roomId, startDay, endDay, accountId);
 		}
 	}
 

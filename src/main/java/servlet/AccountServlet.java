@@ -138,7 +138,7 @@ public class AccountServlet extends HttpServlet {
 
 			AccountService accountService = new AccountService(dataSource);
 
-			List<Account> accountList = accountService.searchAccounts(name, mail, searchRole, role, accountId);
+			List<Account> accountList = accountService.searchAccounts(name, mail, searchRole);
 
 			//データが存在するかのチェックをしていた！
 			//System.out.println("検索件数：" + accountList.size());

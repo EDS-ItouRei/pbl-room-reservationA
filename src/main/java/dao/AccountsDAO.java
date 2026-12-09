@@ -56,7 +56,7 @@ public class AccountsDAO {
 	}
 
 	// S0040 アカウント検索
-	public List<Account> search(String name, String mail, int searchRole, int role, int accountId)
+	public List<Account> search(String name, String mail, int searchRole)
 			throws SQLException {
 
 		List<Account> searchList = new ArrayList<>();
@@ -80,9 +80,9 @@ public class AccountsDAO {
 			sql.append(" AND role = ?");
 		}
 
-		if (role != 99) {
-			sql.append(" AND account_id = ?");
-		}
+		//		if (role != 99) {
+		//			sql.append(" AND account_id = ?");
+		//		}
 
 		sql.append(" ORDER BY account_id asc");
 
@@ -102,9 +102,9 @@ public class AccountsDAO {
 				ps.setInt(index++, searchRole);
 			}
 
-			if (role != 99) {
-				ps.setInt(index++, accountId);
-			}
+//			if (role != 99) {
+//				ps.setInt(index++, accountId);
+//			}
 
 			try (ResultSet rs = ps.executeQuery()) {
 				while (rs.next()) {
