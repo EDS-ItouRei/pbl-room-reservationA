@@ -357,20 +357,20 @@ public class ReservationsDAO {
 
 	// S0044 アカウントに紐づく予約件数
 	public int countByAccount(int accountId) throws SQLException {
-		
-		String sql ="""
-				SELECT COUNT(*) 
-				FROM reservations 
+
+		String sql = """
+				SELECT COUNT(*)
+				FROM reservations
 				WHERE account_id = ?
 				""";
-		
-		try(PreparedStatement ps = conn.prepareStatement(sql)){
-			  ps.setInt(1, accountId);
-			  try(ResultSet rs = ps.executeQuery()){
-				  if(rs.next()) {
-					  return rs.getInt(1);
-				  }
-			  }
+
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, accountId);
+			try (ResultSet rs = ps.executeQuery()) {
+				if (rs.next()) {
+					return rs.getInt(1);
+				}
+			}
 		}
 		return 0;
 	}
