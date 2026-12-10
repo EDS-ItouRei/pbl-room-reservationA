@@ -208,6 +208,24 @@ public class AccountServlet extends HttpServlet {
 
 		    request.setAttribute("errormessage",
 		        "指定されたアカウントが見つかりません。一覧から選び直してください。");
+		    
+		    HttpSession session = request.getSession(false);
+		    
+		    Account loginAccount = (Account) session.getAttribute("loginAccount");
+		    
+		    try {
+		    		List<Account> accountList = service.searchAccounts(
+		    				 null, 
+		    				 null,
+		    				 0,
+		    				 loginAccount.getRole(),
+		    				 loginAccount.getAccountId()
+		    				    );
+		    		
+		    		request.setAttribute("accountList", accountList);
+		    }catch (SQLException ex){
+		    		throw new ServletException(ex);
+		    }
 
 		    request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
 		        .forward(request, response);
@@ -223,6 +241,21 @@ public class AccountServlet extends HttpServlet {
 		    if(account == null) {
 		    			request.setAttribute("errormessage", "指定されたアカウントが見つかりません。一覧から選び直してください。");
 		    			
+		    			 
+		    		    HttpSession session = request.getSession(false);
+		    		    
+		    		    Account loginAccount = (Account) session.getAttribute("loginAccount");
+		    		    
+		    		    List<Account> accountList = service.searchAccounts(
+			    				 null, 
+			    				 null,
+			    				 0,
+			    				 loginAccount.getRole(),
+			    				 loginAccount.getAccountId()
+			    				    );
+			    		
+			    		request.setAttribute("accountList", accountList);
+			    		
 		    			  request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
 		    		        .forward(request, response);
 		    			  
@@ -650,6 +683,24 @@ public class AccountServlet extends HttpServlet {
 
 		    request.setAttribute("errormessage",
 		        "指定されたアカウントが見つかりません。一覧から選び直してください。");
+		    
+		    HttpSession session = request.getSession(false);
+		    Account loginAccount =(Account) session.getAttribute("loginAccount");
+
+		    try {
+		        List<Account> accountList = service.searchAccounts(
+		            null, 
+		            null,
+		            0,
+		            loginAccount.getRole(),
+		            loginAccount.getAccountId()
+		        );
+
+		        request.setAttribute("accountList", accountList);
+
+		    } catch (SQLException ex) {
+		        throw new ServletException(ex);
+		    }
 
 		    request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
 		        .forward(request, response);
@@ -664,6 +715,19 @@ public class AccountServlet extends HttpServlet {
 		    
 		    if(account == null) {
 		    			request.setAttribute("errormessage", "指定されたアカウントが見つかりません。一覧から選び直してください。");
+		    			
+		    			HttpSession session = request.getSession(false);
+		    		    Account loginAccount =(Account) session.getAttribute("loginAccount");
+
+		    		    List<Account> accountList = service.searchAccounts(
+		    		        null, 
+		    		        null,
+		    		        0,
+		    		        loginAccount.getRole(),
+		    		        loginAccount.getAccountId()
+		    		    );
+
+		    		    request.setAttribute("accountList", accountList);
 		    			
 		    			  request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
 		    		        .forward(request, response);
