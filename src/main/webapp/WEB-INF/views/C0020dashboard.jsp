@@ -8,6 +8,7 @@
 <head>
 <meta charset="UTF-8">
 <title>DashBoard here</title>
+  <jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 <body>
 
@@ -96,6 +97,6 @@
 		</c:if>
 	</div>
 
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
