@@ -219,9 +219,7 @@ public class AccountServlet extends HttpServlet {
 		    		List<Account> accountList = service.searchAccounts(
 		    				 null, 
 		    				 null,
-		    				 0,
-		    				 loginAccount.getRole(),
-		    				 loginAccount.getAccountId()
+		    				 0
 		    				    );
 		    		
 		    		request.setAttribute("accountList", accountList);
@@ -251,9 +249,7 @@ public class AccountServlet extends HttpServlet {
 		    		    List<Account> accountList = service.searchAccounts(
 			    				 null, 
 			    				 null,
-			    				 0,
-			    				 loginAccount.getRole(),
-			    				 loginAccount.getAccountId()
+			    				 0
 			    				    );
 			    		
 			    		request.setAttribute("accountList", accountList);
@@ -692,9 +688,7 @@ public class AccountServlet extends HttpServlet {
 		        List<Account> accountList = service.searchAccounts(
 		            null, 
 		            null,
-		            0,
-		            loginAccount.getRole(),
-		            loginAccount.getAccountId()
+		            0
 		        );
 
 		        request.setAttribute("accountList", accountList);
@@ -723,9 +717,7 @@ public class AccountServlet extends HttpServlet {
 		    		    List<Account> accountList = service.searchAccounts(
 		    		        null, 
 		    		        null,
-		    		        0,
-		    		        loginAccount.getRole(),
-		    		        loginAccount.getAccountId()
+		    		        0
 		    		    );
 
 		    		    request.setAttribute("accountList", accountList);
