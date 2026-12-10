@@ -581,11 +581,8 @@ public class ReservationServlet extends HttpServlet {
 			}
 
 			// ⑥ 予約登録
-			int count = rs.registerReservation(reservation);
-
-			if (count != 1) {
-				throw new ServletException("予約の登録に失敗しました。");
-			}
+			// ⑥ 予約登録
+			rs.registerReservation(reservation);
 
 		} catch (SQLException e) {
 			throw new ServletException(e);
@@ -599,9 +596,63 @@ public class ReservationServlet extends HttpServlet {
 		response.sendRedirect(request.getContextPath() + "/dashboard");
 	}
 
+	// S0011 キャンセル（S0010へ戻る）
 	private void showNewBack(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
 
+		// ① セッションを取得
+		HttpSession session = request.getSession(false);
+
+		// ② セッションから予約情報を取得
+		Reservation reservation = null;
+
+		if (session != null) {
+			reservation = (Reservation) session.getAttribute("newReservation");
+		}
+
+		try {
+			ReservationService rs = new ReservationService(dataSource);
+
+			// ③ 予約情報が存在する場合、入力値を復元
+			if (reservation != null) {
+
+				request.setAttribute("roomId",
+						String.valueOf(reservation.getRoomId()));
+				request.setAttribute("reservationDate",
+						reservation.getReservationDate().toString());
+				request.setAttribute("startTime",
+						reservation.getStartTime().toString());
+				request.setAttribute("endTime",
+						reservation.getEndTime().toString());
+				request.setAttribute("attendees",
+						String.valueOf(reservation.getAttendees()));
+				request.setAttribute("purpose",
+						reservation.getPurpose());
+				request.setAttribute("note",
+						reservation.getNote());
+
+			} else {
+				// 予約情報がない場合、利用日の初期値を本日にする
+				request.setAttribute(
+						"reservationDate", LocalDate.now().toString());
+			}
+
+			// ④ 会議室一覧を再取得
+			request.setAttribute("rooms", rs.findAllRooms());
+
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
+
+		// ⑤ セッションの登録用データを削除
+		if (session != null) {
+			session.removeAttribute("newReservation");
+			session.removeAttribute("newReservationRoom");
+		}
+
+		// ⑥ S0010へ戻る
+		request.getRequestDispatcher("/WEB-INF/views/S0010form.jsp")
+				.forward(request, response);
 	}
 
 	private void showEditConfirm(HttpServletRequest request,
