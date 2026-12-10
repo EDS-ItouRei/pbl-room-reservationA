@@ -1,0 +1,418 @@
+/* =========================================================
+   会議室予約システム — Design System v1
+   Bootstrap 5.3.3 overrides + shared components
+   ========================================================= */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  /* Accent (one color only) */
+  --app-accent:        #2B5FA8;
+  --app-accent-hover:  #234E8C;
+  --app-accent-active: #1D4275;
+  --app-accent-soft:   #EAF1FA;   /* light tint for highlights */
+  --app-accent-rgb:    43, 95, 168;
+
+  /* Neutral greys */
+  --app-grey-50:  #F7F8FA;  /* page background */
+  --app-grey-100: #F1F3F5;  /* table header, subtle fills */
+  --app-grey-200: #E3E6EA;  /* borders */
+  --app-grey-400: #ADB5BD;  /* disabled, placeholders */
+  --app-grey-600: #6C757D;  /* secondary text */
+  --app-grey-800: #343A40;  /* headings */
+  --app-grey-900: #212529;  /* body text */
+
+  /* Danger (delete + errors only) */
+  --app-danger: #C0392B;
+
+  /* Spacing scale (4px base) */
+  --app-space-1: .25rem;  /*  4px */
+  --app-space-2: .5rem;   /*  8px */
+  --app-space-3: 1rem;    /* 16px */
+  --app-space-4: 1.5rem;  /* 24px */
+  --app-space-5: 2rem;    /* 32px */
+  --app-space-6: 3rem;    /* 48px */
+
+  /* Radius & shadow */
+  --app-radius:    .5rem;   /* cards, inputs, buttons */
+  --app-radius-sm: .375rem;
+  --app-shadow:    0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+
+  /* Bootstrap variable overrides */
+  --bs-primary:          var(--app-accent);
+  --bs-primary-rgb:      var(--app-accent-rgb);
+  --bs-danger:           var(--app-danger);
+  --bs-danger-rgb:       192, 57, 43;
+  --bs-link-color:       var(--app-accent);
+  --bs-link-color-rgb:   var(--app-accent-rgb);
+  --bs-link-hover-color: var(--app-accent-hover);
+  --bs-body-bg:          var(--app-grey-50);
+  --bs-body-color:       var(--app-grey-900);
+  --bs-border-color:     var(--app-grey-200);
+  --bs-border-radius:    var(--app-radius);
+  --bs-body-font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+                         "Yu Gothic UI", "Meiryo", system-ui, -apple-system,
+                         "Segoe UI", sans-serif;
+  --bs-body-font-size:   1rem;      /* 16px: readable on projector */
+  --bs-body-line-height: 1.7;       /* Japanese needs more line height */
+}
+
+/* ---------- 2. Base ---------- */
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main { flex: 1 0 auto; }
+
+h1, .h1 { font-size: 1.5rem;  font-weight: 700; color: var(--app-grey-800); }
+h2, .h2 { font-size: 1.25rem; font-weight: 700; color: var(--app-grey-800); }
+h3, .h3 { font-size: 1.1rem;  font-weight: 600; color: var(--app-grey-800); }
+
+/* ---------- 3. Header ---------- */
+.app-header {
+  background: #fff;
+  border-bottom: 3px solid var(--app-accent);
+  box-shadow: var(--app-shadow);
+}
+.app-header .container { max-width: 1140px; }
+
+/* Row 1: brand + user */
+.app-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-2);
+  padding: .75rem 0 .6rem;
+}
+.app-brand {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--app-accent);
+  letter-spacing: .02em;
+}
+.app-user-area {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-3);
+}
+.app-user {
+  font-size: .9rem;
+  color: var(--app-grey-600);
+}
+.app-role-badge {
+  display: inline-block;
+  margin-left: .35rem;
+  padding: .05rem .55rem;
+  font-size: .75rem;
+  font-weight: 500;
+  color: var(--app-grey-800);
+  background: var(--app-grey-100);
+  border: 1px solid var(--app-grey-200);
+  border-radius: 999px;
+}
+
+/* Row 2: navigation buttons (rounded rectangles) */
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;               /* wraps nicely on small screens, no JS needed */
+  align-items: center;
+  gap: var(--app-space-2);
+  padding-bottom: .75rem;
+}
+.app-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: .45rem 1rem;
+  font-size: .95rem;
+  font-weight: 500;
+  color: var(--app-grey-800);
+  text-decoration: none;
+  background: var(--app-grey-50);
+  border: 1px solid var(--app-grey-200);
+  border-radius: var(--app-radius);   /* change this one value to adjust roundness */
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+.app-nav-btn:hover,
+.app-nav-btn:focus-visible {
+  color: var(--app-accent);
+  background: var(--app-accent-soft);
+  border-color: var(--app-accent);
+}
+.app-nav-sep {                    /* thin divider between 予約 and アカウント groups */
+  width: 1px;
+  height: 1.5rem;
+  margin: 0 var(--app-space-1);
+  background: var(--app-grey-200);
+}
+
+/* ---------- 4. Page layout ---------- */
+.app-page {                 /* use on <main class="container app-page"> */
+  max-width: 1140px;
+  padding-top: var(--app-space-5);
+  padding-bottom: var(--app-space-6);
+}
+.app-page-narrow {          /* forms & confirm pages */
+  max-width: 640px;
+  margin-inline: auto;
+}
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-3);
+  margin-bottom: var(--app-space-4);
+  padding-bottom: var(--app-space-3);
+  border-bottom: 1px solid var(--app-grey-200);
+}
+.page-header h1 { margin: 0; }
+.page-subtitle {
+  color: var(--app-grey-600);
+  font-size: .9rem;
+  margin: var(--app-space-1) 0 0;
+}
+
+/* ---------- 5. Cards ---------- */
+.card {
+  border: 1px solid var(--app-grey-200);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+}
+.card-header {
+  background: #fff;
+  font-weight: 600;
+  border-bottom: 1px solid var(--app-grey-200);
+}
+
+/* ---------- 6. Buttons ---------- */
+.btn { border-radius: var(--app-radius-sm); font-weight: 500; padding: .5rem 1.25rem; }
+.btn-sm { padding: .25rem .75rem; font-size: .875rem; }
+.btn-lg { padding: .75rem 1.75rem; }
+
+.btn-primary {
+  --bs-btn-bg: var(--app-accent);
+  --bs-btn-border-color: var(--app-accent);
+  --bs-btn-hover-bg: var(--app-accent-hover);
+  --bs-btn-hover-border-color: var(--app-accent-hover);
+  --bs-btn-active-bg: var(--app-accent-active);
+  --bs-btn-active-border-color: var(--app-accent-active);
+  --bs-btn-disabled-bg: var(--app-accent);
+  --bs-btn-disabled-border-color: var(--app-accent);
+  --bs-btn-focus-shadow-rgb: var(--app-accent-rgb);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--app-accent);
+  --bs-btn-border-color: var(--app-accent);
+  --bs-btn-hover-bg: var(--app-accent);
+  --bs-btn-hover-border-color: var(--app-accent);
+  --bs-btn-active-bg: var(--app-accent-active);
+  --bs-btn-active-border-color: var(--app-accent-active);
+  --bs-btn-focus-shadow-rgb: var(--app-accent-rgb);
+}
+.btn-secondary {            /* キャンセル / 戻る = quiet grey */
+  --bs-btn-color: var(--app-grey-800);
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: var(--app-grey-400);
+  --bs-btn-hover-color: var(--app-grey-900);
+  --bs-btn-hover-bg: var(--app-grey-100);
+  --bs-btn-hover-border-color: var(--app-grey-600);
+  --bs-btn-active-color: var(--app-grey-900);
+  --bs-btn-active-bg: var(--app-grey-200);
+  --bs-btn-active-border-color: var(--app-grey-600);
+}
+.btn-danger {
+  --bs-btn-bg: var(--app-danger);
+  --bs-btn-border-color: var(--app-danger);
+  --bs-btn-hover-bg: #A93226;
+  --bs-btn-hover-border-color: #A93226;
+  --bs-btn-active-bg: #922B21;
+  --bs-btn-active-border-color: #922B21;
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--app-danger);
+  --bs-btn-border-color: var(--app-danger);
+  --bs-btn-hover-bg: var(--app-danger);
+  --bs-btn-hover-border-color: var(--app-danger);
+}
+
+/* Bottom button row on forms / confirm pages */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--app-space-2);
+  margin-top: var(--app-space-4);
+  padding-top: var(--app-space-3);
+  border-top: 1px solid var(--app-grey-200);
+}
+
+/* ---------- 7. Forms ---------- */
+.form-label {
+  font-weight: 600;
+  font-size: .9rem;
+  color: var(--app-grey-800);
+  margin-bottom: var(--app-space-1);
+}
+.form-label .required {
+  display: inline-block;
+  margin-left: .4rem;
+  padding: 0 .4rem;
+  font-size: .7rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--app-danger);
+  border-radius: .25rem;
+  vertical-align: middle;
+}
+.form-control, .form-select {
+  border-radius: var(--app-radius-sm);
+  border-color: var(--app-grey-400);
+  padding: .55rem .75rem;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 .2rem rgba(var(--app-accent-rgb), .2);
+}
+.form-text { color: var(--app-grey-600); font-size: .825rem; }
+.field-error {              /* server-side error under a field */
+  display: block;
+  margin-top: var(--app-space-1);
+  font-size: .85rem;
+  color: var(--app-danger);
+}
+.mb-field { margin-bottom: var(--app-space-4); }
+
+/* Search panel above results */
+.search-panel {
+  background: #fff;
+  border: 1px solid var(--app-grey-200);
+  border-radius: var(--app-radius);
+  padding: var(--app-space-4);
+  margin-bottom: var(--app-space-4);
+}
+
+/* ---------- 8. Tables ---------- */
+.table-app {
+  --bs-table-hover-bg: var(--app-accent-soft);
+  background: #fff;
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+.table-app thead th {
+  background: var(--app-grey-100);
+  color: var(--app-grey-800);
+  font-size: .85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--app-grey-200);
+}
+.table-app td { padding-block: .7rem; }
+.table-app .col-actions {
+  text-align: right;
+  white-space: nowrap;
+  width: 1%;
+}
+.table-app .col-actions .btn + .btn { margin-left: .25rem; }
+.table-wrap {
+  border: 1px solid var(--app-grey-200);
+  border-radius: var(--app-radius);
+  overflow: hidden;
+  box-shadow: var(--app-shadow);
+}
+.result-count { color: var(--app-grey-600); font-size: .9rem; }
+.empty-state {
+  text-align: center;
+  padding: var(--app-space-6) var(--app-space-3);
+  color: var(--app-grey-600);
+}
+
+/* ---------- 9. Confirm / summary card ---------- */
+.summary-list { margin: 0; }
+.summary-list dt {
+  font-weight: 600;
+  font-size: .85rem;
+  color: var(--app-grey-600);
+}
+.summary-list dd {
+  font-size: 1.05rem;
+  margin-bottom: var(--app-space-3);
+  padding-bottom: var(--app-space-2);
+  border-bottom: 1px dashed var(--app-grey-200);
+}
+.summary-list dd:last-child { border-bottom: 0; margin-bottom: 0; }
+.card-danger { border-top: 4px solid var(--app-danger); }
+
+/* ---------- 10. Alerts ---------- */
+.alert {
+  border-radius: var(--app-radius-sm);
+  border-width: 0 0 0 4px;
+  padding: .75rem 1rem;
+}
+.alert-danger  { border-left-color: var(--app-danger); background: #FBEDEB; color: #7B241C; }
+.alert-success { border-left-color: #2E7D5B;         background: #EAF5EF; color: #1E5640; }
+.alert-info    { border-left-color: var(--app-accent); background: var(--app-accent-soft); color: #1D3F6E; }
+.alert-warning { border-left-color: #B7791F;         background: #FDF6E7; color: #6B4A12; }
+
+/* ---------- 11. Dashboard ---------- */
+.dash-greeting h1 { font-size: 1.6rem; margin-bottom: .25rem; }
+.dash-date { color: var(--app-grey-600); }
+.shortcut-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 120px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--app-grey-800);
+  background: #fff;
+  border: 1px solid var(--app-grey-200);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  transition: border-color .15s, background-color .15s;
+}
+.shortcut-btn:hover, .shortcut-btn:focus-visible {
+  border-color: var(--app-accent);
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+}
+.shortcut-btn.is-primary {
+  background: var(--app-accent);
+  border-color: var(--app-accent);
+  color: #fff;
+}
+.shortcut-btn.is-primary:hover { background: var(--app-accent-hover); color: #fff; }
+.shortcut-icon { font-size: 1.75rem; line-height: 1; }
+
+.resv-card { border-left: 4px solid var(--app-accent); }
+.resv-card .resv-time { font-size: 1.15rem; font-weight: 700; color: var(--app-grey-900); }
+.resv-card .resv-room { color: var(--app-accent); font-weight: 600; }
+.resv-card .resv-meta { color: var(--app-grey-600); font-size: .875rem; }
+
+/* ---------- 12. Login ---------- */
+.login-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--app-space-3);
+}
+.login-card { width: 100%; max-width: 400px; border-top: 4px solid var(--app-accent); }
+.login-title { color: var(--app-accent); font-weight: 700; text-align: center; }
+
+/* ---------- 13. Footer ---------- */
+.app-footer {
+  font-size: .8rem;
+  color: var(--app-grey-600);
+  text-align: center;
+  padding: var(--app-space-3);
+  border-top: 1px solid var(--app-grey-200);
+}
+
+/* ---------- 14. Projector / accessibility ---------- */
+:focus-visible { outline: 3px solid rgba(var(--app-accent-rgb), .5); outline-offset: 2px; }
+@media (min-width: 1200px) {
+  .app-page { padding-top: var(--app-space-5); }
+}
