@@ -21,7 +21,7 @@
 		<br>
 
 		<c:if test="${not empty errorMessage}">
-			<p>${errorMessage}</p>
+			<p class="error">${errorMessage}</p>
 		</c:if>
 
 
@@ -29,7 +29,7 @@
 		 <input type="password" name="password" id="password" maxlength = "30" placeholder="半角英数字８～３０文字"> <br>
 
 		<c:if test="${not empty errorPassword}">
-			<p>${errorPassword}</p>
+			<p class="error">${errorPassword}</p>
 		</c:if>
 
 

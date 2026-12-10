@@ -274,7 +274,7 @@ h3, .h3 { font-size: 1.1rem;  font-weight: 600; color: var(--app-grey-800); }
   box-shadow: 0 0 0 .2rem rgba(var(--app-accent-rgb), .2);
 }
 .form-text { color: var(--app-grey-600); font-size: .825rem; }
-.field-error {              /* server-side error under a field */
+.field-error, .error {              /* server-side error under a field */
   display: block;
   margin-top: var(--app-space-1);
   font-size: .85rem;
