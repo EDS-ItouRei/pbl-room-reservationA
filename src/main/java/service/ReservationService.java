@@ -73,6 +73,7 @@ public class ReservationService {
 		try (Connection conn = dataSource.getConnection()) {
 			ReservationsDAO dao = new ReservationsDAO(conn);
 
+			//同じ会議室・同じ利用日で時間帯が重なる予約の件数を返す
 			return dao.countOverlap(roomId, date, start, end);
 		}
 	}
