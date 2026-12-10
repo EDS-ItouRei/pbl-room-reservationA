@@ -53,5 +53,9 @@
 			</p>
 		</c:otherwise>
 	</c:choose>
+
+	<c:if test="${not empty errormessage}">
+	<p style="color:red ;"><c:out value="${errormessage }"/></p>
+	</c:if>
 </body>
 </html>
