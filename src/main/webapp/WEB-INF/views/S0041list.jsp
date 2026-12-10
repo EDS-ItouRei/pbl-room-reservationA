@@ -13,37 +13,45 @@
 
 	<h1>アカウント検索結果一覧</h1>
 
-	<table border="1">
+	<c:choose>
+		<c:when test="${not empty accountList }">
+			<table border="1">
 
-		<tr>
-			<th>操作</th>
-			<th>アカウントID</th>
-			<th>氏名</th>
-			<th>メールアドレス</th>
-			<th>ロール</th>
-		</tr>
+				<tr>
+					<th>操作</th>
+					<th>アカウントID</th>
+					<th>氏名</th>
+					<th>メールアドレス</th>
+					<th>ロール</th>
+				</tr>
 
-		<c:forEach var="a" items="${accountList }">
-			<tr>
-				<td><a
-					href="${pageContext.request.contextPath}/accounts?action=edit&&id=${a.accountId}">編集
-				</a> <c:if test="${loginAccount.accountId != a.accountId }">
-						<a
-							href="${pageContext.request.contextPath}/accounts?action=delConfirm&&id=${a.accountId}">削除
-						</a>
-					</c:if></td>
-				<td><c:out value="${a.accountId }" /></td>
-				<td><c:out value="${a.name }" /></td>
-				<td><c:out value="${a.mail }" /></td>
-				<td><c:choose>
-						<c:when test="${a.role == 1 }">総務</c:when>
-						<c:when test="${a.role == 2 }">一般</c:when>
-						<c:when test="${a.role == 99 }">管理者</c:when>
-					</c:choose></td>
-			</tr>
-		</c:forEach>
+				<c:forEach var="a" items="${accountList }">
+					<tr>
+						<td><a
+							href="${pageContext.request.contextPath}/accounts?action=edit&&id=${a.accountId}">編集
+						</a> <c:if test="${loginAccount.accountId != a.accountId }">
+								<a
+									href="${pageContext.request.contextPath}/accounts?action=delConfirm&&id=${a.accountId}">削除
+								</a>
+							</c:if></td>
+						<td><c:out value="${a.accountId }" /></td>
+						<td><c:out value="${a.name }" /></td>
+						<td><c:out value="${a.mail }" /></td>
+						<td><c:choose>
+								<c:when test="${a.role == 1 }">総務</c:when>
+								<c:when test="${a.role == 2 }">一般</c:when>
+								<c:when test="${a.role == 99 }">管理者</c:when>
+							</c:choose></td>
+					</tr>
+				</c:forEach>
 
-	</table>
-
+			</table>
+		</c:when>
+		<c:otherwise>
+			<p style="color: red;">
+				<c:out value="${errorMessage}" />
+			</p>
+		</c:otherwise>
+	</c:choose>
 </body>
 </html>

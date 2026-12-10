@@ -74,10 +74,10 @@ public class ReservationsDAO {
 		}
 
 		//現在日及び現在時間より後のものを作成する！
-		sql.append(" AND (");
-		sql.append("   r.reservation_date > CURRENT_DATE");
-		sql.append("   OR (r.reservation_date = CURRENT_DATE AND r.end_time > CURRENT_TIME)");
-		sql.append(" )");
+//		sql.append(" AND (");
+//		sql.append("   r.reservation_date > CURRENT_DATE");
+//		sql.append("   OR (r.reservation_date = CURRENT_DATE AND r.end_time > CURRENT_TIME)");
+//		sql.append(" )");
 		//今回追加した部分
 
 		sql.append(" order by r.reservation_date, r.start_time");

@@ -48,14 +48,12 @@
 		<div>
 			<label for="a">予約者</label> <select name="account_id" id="a">
 
+				<!-- 一覧全体を見れるようにすべきかどうか！ -->
+
 				<!-- 初期値をログインした人になってほしい！ -->
-				<!-- この場合、
-<option value=%{SessionScope.loginUser.accountId}>
-<c:out value=""/>
-</option> 
-	
--->
-				<option value="">指定なし</option>
+				<option value="${sessionScope.loginAccount.accountId}">
+					<c:out value="${sessionScope.loginAccount.name}" />
+				</option>
 				<c:forEach var="account" items="${accountList}">
 					<option value="${account.accountId}">
 						<c:out value="${account.name }" />
