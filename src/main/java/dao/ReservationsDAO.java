@@ -27,7 +27,7 @@ public class ReservationsDAO {
 	//予約者
 
 	//引数の条件は、入力した内容のみという事なので、分岐の＋－がある！
-	public List<ReservationWithNames> search(int role, int roomId, LocalDate startDay,
+	public List<ReservationWithNames> search(int roomId, LocalDate startDay,
 			LocalDate endDay, int accountId) throws SQLException {
 
 		StringBuilder sql = new StringBuilder();
@@ -51,9 +51,9 @@ public class ReservationsDAO {
 				+ " 1 = 1");
 
 		//入力されている内容だけ条件を追加させていく！
-		if (role != 99) {
-			sql.append(" and role = ?");
-		}
+		//		if (role != 99) {
+		//			sql.append(" and role = ?");
+		//		}
 
 		if (roomId != 0) {
 			sql.append(" and r.room_id = ?");
@@ -74,10 +74,10 @@ public class ReservationsDAO {
 		}
 
 		//現在日及び現在時間より後のものを作成する！
-		sql.append(" AND (");
-		sql.append("   r.reservation_date > CURRENT_DATE");
-		sql.append("   OR (r.reservation_date = CURRENT_DATE AND r.end_time > CURRENT_TIME)");
-		sql.append(" )");
+//		sql.append(" AND (");
+//		sql.append("   r.reservation_date > CURRENT_DATE");
+//		sql.append("   OR (r.reservation_date = CURRENT_DATE AND r.end_time > CURRENT_TIME)");
+//		sql.append(" )");
 		//今回追加した部分
 
 		sql.append(" order by r.reservation_date, r.start_time");
@@ -89,9 +89,9 @@ public class ReservationsDAO {
 			//条件を追加した行くために、int indexを作成する！
 			int index = 1;
 
-			if (role != 99) {
-				ps.setInt(index++, role);
-			}
+			//			if (role != 99) {
+			//				ps.setInt(index++, role);
+			//			}
 
 			if (roomId != 0) {
 				ps.setInt(index++, roomId);
@@ -225,19 +225,19 @@ public class ReservationsDAO {
 			LocalDate date,
 			LocalTime start,
 			LocalTime end) throws SQLException {
-		
+
 		String sql = "SELECT COUNT(*) FROM reservations"
-		+ " WHERE room_id = ?"          
-		+ " AND reservation_date = ?"   
-		+ " AND start_time < ?"         // 入力された新しい予約の終了時刻
-		+ " AND end_time > ?"	// 入力された新しい予約の開始時刻
-		;         
-		
+				+ " WHERE room_id = ?"
+				+ " AND reservation_date = ?"
+				+ " AND start_time < ?" // 入力された新しい予約の終了時刻
+				+ " AND end_time > ?" // 入力された新しい予約の開始時刻
+		;
+
 		try (PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setInt(1, roomId);
 			ps.setObject(2, date);
-			ps.setObject(3, end);     // ※3番目の?には「終了時刻」をset
-			ps.setObject(4, start);   
+			ps.setObject(3, end); // ※3番目の?には「終了時刻」をset
+			ps.setObject(4, start);
 
 			try (ResultSet rs = ps.executeQuery()) {
 				if (rs.next()) {
@@ -285,25 +285,25 @@ public class ReservationsDAO {
 	// S0011 予約登録
 	public void insert(Reservation reservation)
 			throws SQLException {
-	
-	String sql = "INSERT INTO reservations"
-			+ " (room_id, account_id, reservation_date, start_time, end_time,"
-			+ " attendees, purpose, note)"
-			+ " VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
-	try (PreparedStatement ps = conn.prepareStatement(sql)) {
-		ps.setInt(1, reservation.getRoomId());
-		ps.setInt(2, reservation.getAccountId());
-		ps.setObject(3, reservation.getReservationDate());
-		ps.setObject(4, reservation.getStartTime());
-		ps.setObject(5, reservation.getEndTime());
-		ps.setInt(6, reservation.getAttendees());
-		ps.setString(7, reservation.getPurpose());
-		ps.setString(8, reservation.getNote());
-		ps.executeUpdate();
+		String sql = "INSERT INTO reservations"
+				+ " (room_id, account_id, reservation_date, start_time, end_time,"
+				+ " attendees, purpose, note)"
+				+ " VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, reservation.getRoomId());
+			ps.setInt(2, reservation.getAccountId());
+			ps.setObject(3, reservation.getReservationDate());
+			ps.setObject(4, reservation.getStartTime());
+			ps.setObject(5, reservation.getEndTime());
+			ps.setInt(6, reservation.getAttendees());
+			ps.setString(7, reservation.getPurpose());
+			ps.setString(8, reservation.getNote());
+			ps.executeUpdate();
+		}
+
 	}
-
-}
 
 	// S0024 予約更新
 	public void update(Reservation reservation)
@@ -357,20 +357,20 @@ public class ReservationsDAO {
 
 	// S0044 アカウントに紐づく予約件数
 	public int countByAccount(int accountId) throws SQLException {
-		
-		String sql ="""
-				SELECT COUNT(*) 
-				FROM reservations 
+
+		String sql = """
+				SELECT COUNT(*)
+				FROM reservations
 				WHERE account_id = ?
 				""";
-		
-		try(PreparedStatement ps = conn.prepareStatement(sql)){
-			  ps.setInt(1, accountId);
-			  try(ResultSet rs = ps.executeQuery()){
-				  if(rs.next()) {
-					  return rs.getInt(1);
-				  }
-			  }
+
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, accountId);
+			try (ResultSet rs = ps.executeQuery()) {
+				if (rs.next()) {
+					return rs.getInt(1);
+				}
+			}
 		}
 		return 0;
 	}

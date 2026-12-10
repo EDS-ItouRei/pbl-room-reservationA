@@ -159,7 +159,7 @@ public class ReservationServlet extends HttpServlet {
 		try {
 
 			ReservationService reservationService = new ReservationService(dataSource);
-			List<ReservationWithNames> ReservationWithNamesList = reservationService.findBySerach(role, roomId,
+			List<ReservationWithNames> ReservationWithNamesList = reservationService.findBySerach(roomId,
 					startDate,
 					endDate, accountId);
 

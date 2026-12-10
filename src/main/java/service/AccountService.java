@@ -57,13 +57,10 @@ public class AccountService {
 	public List<Account> searchAccounts(
 			String name,
 			String mail,
-			int serachRole,
-			//ここもidの追加が必要なため、修正した！
-			int role,
-			int accountId) throws SQLException {
+			int serachRole) throws SQLException {
 		try (Connection conn = ds.getConnection()) {
 			AccountsDAO dao = new AccountsDAO(conn);
-			return dao.search(name, mail, serachRole, role, accountId);
+			return dao.search(name, mail, serachRole);
 		}
 	}
 

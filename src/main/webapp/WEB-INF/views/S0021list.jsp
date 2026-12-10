@@ -35,6 +35,7 @@
 								<a
 									href="${pageContext.request.contextPath}/reservations?action=detail&id=${r.reservationId}">詳細</a>
 							</button>
+							<c:if test="${sessionScope.loginAccount.role == 99 or r.accountId == sessionScope.loginAccount.accountId}">
 							<button>
 								<a
 									href="${pageContext.request.contextPath}/reservations?action=edit&id=${r.reservationId}">編集</a>
@@ -43,6 +44,7 @@
 								<a
 									href="${pageContext.request.contextPath}/reservations?action=delConfirm&id=${r.reservationId}">削除</a>
 							</button>
+							</c:if>
 						</td>
 
 
