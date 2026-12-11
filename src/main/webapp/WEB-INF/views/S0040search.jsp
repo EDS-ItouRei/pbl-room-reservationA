@@ -7,7 +7,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Account Insert here</title>
+<title>アカウント検索</title>
 <jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 <body>

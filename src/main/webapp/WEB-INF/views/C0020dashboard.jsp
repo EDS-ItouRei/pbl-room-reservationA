@@ -7,7 +7,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>DashBoard here</title>
+<title>ダッシュボード</title>
   <jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 <body>

@@ -7,7 +7,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>S0020serach.jsp here</title>
+<title>予約検索</title>
 
 <jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>

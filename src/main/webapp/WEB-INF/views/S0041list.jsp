@@ -7,7 +7,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>S0041jsp here</title>
+<title>アカウント検索結果</title>
 <jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 <body>
@@ -30,10 +30,10 @@
 				<c:forEach var="a" items="${accountList }">
 					<tr>
 						<td><a
-							href="${pageContext.request.contextPath}/accounts?action=edit&&id=${a.accountId}">編集
+							href="${pageContext.request.contextPath}/accounts?action=edit&id=${a.accountId}">編集
 						</a> <c:if test="${loginAccount.accountId != a.accountId }">
 								<a
-									href="${pageContext.request.contextPath}/accounts?action=delConfirm&&id=${a.accountId}">削除
+									href="${pageContext.request.contextPath}/accounts?action=delConfirm&id=${a.accountId}">削除
 								</a>
 							</c:if></td>
 						<td><c:out value="${a.accountId }" /></td>

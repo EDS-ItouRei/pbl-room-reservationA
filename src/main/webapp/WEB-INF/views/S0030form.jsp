@@ -7,7 +7,6 @@
 <head>
   <meta charset="UTF-8">
   <title>アカウント登録</title>
-  <style>.error { color: red; }</style>
   
   <jsp:include page="/WEB-INF/views/common/head.jsp" />
   
