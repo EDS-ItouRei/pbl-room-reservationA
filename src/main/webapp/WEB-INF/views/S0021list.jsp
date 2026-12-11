@@ -8,8 +8,12 @@
 <head>
 <meta charset="UTF-8">
 <title>SerachResult here</title>
+
+<jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 <body>
+
+<jsp:include page="/WEB-INF/views/common/header.jsp" />
 
 	<h1>検索結果</h1>
 
@@ -68,6 +72,8 @@
 			</p>
 		</c:otherwise>
 	</c:choose>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

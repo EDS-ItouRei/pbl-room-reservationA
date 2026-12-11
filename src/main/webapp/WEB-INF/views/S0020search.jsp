@@ -8,8 +8,12 @@
 <head>
 <meta charset="UTF-8">
 <title>S0020serach.jsp here</title>
+
+<jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 <body>
+
+<jsp:include page="/WEB-INF/views/common/header.jsp" />
 
 	<h1>予約検索</h1>
 
@@ -75,5 +79,6 @@
 
 	</form>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

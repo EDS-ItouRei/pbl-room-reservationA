@@ -7,8 +7,11 @@
 <head>
   <meta charset="UTF-8">
   <title>アカウント登録確認</title>
+  <jsp:include page="/WEB-INF/views/common/head.jsp" />
+  
 </head>
 <body>
+<jsp:include page="/WEB-INF/views/common/header.jsp" />
    <%-- 見出しと説明文 --%>
   <h1 class="page-title">アカウント登録確認</h1>
   <p class="page-description">入力したアカウント情報を確認します。内容に誤りがなければ「OK」を押して登録を確定してください。</p>
@@ -39,5 +42,6 @@
     <button type="submit" name="action" value="insert">登録する</button>
     <button type="submit" name="action" value="newBack">キャンセル</button>
   </form>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

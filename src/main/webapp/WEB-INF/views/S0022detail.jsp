@@ -6,9 +6,13 @@
 <head>
     <meta charset="UTF-8">
     <title>予約詳細表示</title>
+    
+    <jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 
 <body>
+
+<jsp:include page="/WEB-INF/views/common/header.jsp" />
 
 <h2>予約詳細表示</h2>
 
@@ -93,6 +97,8 @@
     <button type="submit">キャンセル</button>
 
 </form>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

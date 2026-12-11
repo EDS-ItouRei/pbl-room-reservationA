@@ -8,8 +8,10 @@
 <head>
 <meta charset="UTF-8">
 <title>S0041jsp here</title>
+<jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 <body>
+<jsp:include page="/WEB-INF/views/common/header.jsp" />
 
 	<h1>アカウント検索結果一覧</h1>
 
@@ -57,5 +59,6 @@
 	<c:if test="${not empty errormessage}">
 	<p style="color:red ;"><c:out value="${errormessage }"/></p>
 	</c:if>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

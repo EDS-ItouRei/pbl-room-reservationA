@@ -6,9 +6,13 @@
 <head>
     <meta charset="UTF-8">
     <title>予約削除確認</title>
+    
+    <jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 
 <body>
+
+<jsp:include page="/WEB-INF/views/common/header.jsp" />
 
 <h2>予約削除確認</h2>
 
@@ -72,6 +76,8 @@
 <a href="${pageContext.request.contextPath}/reservations?action=detail&amp;id=${reservation.reservationId}">
     キャンセル
 </a>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>
