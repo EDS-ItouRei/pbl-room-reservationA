@@ -7,9 +7,11 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>S0041jsp here</title>
+<title>アカウント検索結果</title>
+<jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 <body>
+<jsp:include page="/WEB-INF/views/common/header.jsp" />
 
 	<h1>アカウント検索結果一覧</h1>
 
@@ -28,10 +30,10 @@
 				<c:forEach var="a" items="${accountList }">
 					<tr>
 						<td><a
-							href="${pageContext.request.contextPath}/accounts?action=edit&&id=${a.accountId}">編集
+							href="${pageContext.request.contextPath}/accounts?action=edit&id=${a.accountId}">編集
 						</a> <c:if test="${loginAccount.accountId != a.accountId }">
 								<a
-									href="${pageContext.request.contextPath}/accounts?action=delConfirm&&id=${a.accountId}">削除
+									href="${pageContext.request.contextPath}/accounts?action=delConfirm&id=${a.accountId}">削除
 								</a>
 							</c:if></td>
 						<td><c:out value="${a.accountId }" /></td>
@@ -57,5 +59,6 @@
 	<c:if test="${not empty errormessage}">
 	<p style="color:red ;"><c:out value="${errormessage }"/></p>
 	</c:if>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

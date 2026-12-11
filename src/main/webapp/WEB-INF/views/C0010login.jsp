@@ -7,6 +7,8 @@
 <head>
 <meta charset="UTF-8">
 <title>ログイン画面</title>
+
+<jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 
 <body>
@@ -21,7 +23,7 @@
 		<br>
 
 		<c:if test="${not empty errorMessage}">
-			<p>${errorMessage}</p>
+			<p class="error">${errorMessage}</p>
 		</c:if>
 
 
@@ -29,7 +31,7 @@
 		 <input type="password" name="password" id="password" maxlength = "30" placeholder="半角英数字８～３０文字"> <br>
 
 		<c:if test="${not empty errorPassword}">
-			<p>${errorPassword}</p>
+			<p class="error">${errorPassword}</p>
 		</c:if>
 
 
@@ -37,5 +39,6 @@
 
 	</form>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

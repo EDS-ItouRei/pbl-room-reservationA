@@ -29,7 +29,7 @@ public class LoginCheckFilter implements  Filter {
         
         String path = req.getRequestURI().substring(req.getContextPath().length());
         
-        if(path.equals("/login")) {
+        if(path.equals("/login") || path.startsWith("/css/")) {
         	chain.doFilter(request, response);
         	return;
         }

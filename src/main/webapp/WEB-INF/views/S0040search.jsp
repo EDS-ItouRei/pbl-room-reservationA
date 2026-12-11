@@ -7,10 +7,11 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Account Insert here</title>
+<title>アカウント検索</title>
+<jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 <body>
-
+<jsp:include page="/WEB-INF/views/common/header.jsp" />
 	<h1>アカウント検索</h1>
 
 	<form action="${pageContext.request.contextPath}/accounts" method="get">
@@ -47,6 +48,6 @@
 		</div>
 
 	</form>
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

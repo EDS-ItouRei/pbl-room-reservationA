@@ -5,8 +5,10 @@
 <head>
 <meta charset="UTF-8">
 <title>アカウント詳細編集</title>
+<jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 <body>
+<jsp:include page="/WEB-INF/views/common/header.jsp" />
 
 	<h1>アカウント詳細編集</h1>
 	<p>アカウント情報を編集します。パスワードは入力した場合のみ変更されます。</p>
@@ -48,6 +50,6 @@
 		<button type="submit">更新</button>
 		<a href="${pageContext.request.contextPath}/accounts?action=list">キャンセル</a>
 	</form>
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

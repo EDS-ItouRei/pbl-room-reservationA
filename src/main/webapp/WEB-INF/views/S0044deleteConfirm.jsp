@@ -6,6 +6,7 @@
 <head>
 <meta charset="UTF-8">
 <title>アカウント削除確認</title>
+<jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 <body>
 
@@ -68,6 +69,6 @@
 	<!-- キャンセル -->
 	<a href="${pageContext.request.contextPath}/accounts?action=list">キャンセル
 	</a>
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -7,9 +7,14 @@
 <head>
   <meta charset="UTF-8">
   <title>アカウント登録</title>
-  <style>.error { color: red; }</style>
+  
+  <jsp:include page="/WEB-INF/views/common/head.jsp" />
+  
 </head>
 <body>
+
+<jsp:include page="/WEB-INF/views/common/header.jsp" />
+
   <%-- ★変更：見出しと説明文 --%>
   <h1 class="page-title">アカウント登録</h1>
   <p class="page-description">社員の氏名・メールアドレス・ロールなどを入力して、新しいアカウントを登録します。</p>
@@ -72,5 +77,8 @@
       <button type="submit" name="action" value="newConfirm">確認</button>
     </p>
   </form>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
 </body>
 </html>
