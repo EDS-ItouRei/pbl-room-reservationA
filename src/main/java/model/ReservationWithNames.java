@@ -15,6 +15,7 @@ public class ReservationWithNames {
 	private int accountId;
 	private String roomName;
 	private String name;
+	private String note;
 
 	//コンストラクタ
 	public ReservationWithNames(int reservationId, LocalDate reservationDate, LocalTime startTime, LocalTime endTime,
@@ -40,6 +41,21 @@ public class ReservationWithNames {
 		this.endTime = endTime;
 		this.purpose = purpose;
 		this.roomName = roomName;
+	}
+	
+	//コンストラクタS0022
+	public ReservationWithNames(int reservationId, LocalDate reservationDate, LocalTime startTime, LocalTime endTime,
+			int attendees, String purpose, int accountId, String roomName, String name, String note) {
+		this.reservationId = reservationId;
+		this.reservationDate = reservationDate;
+		this.startTime = startTime;
+		this.endTime = endTime;
+		this.attendees = attendees;
+		this.purpose = purpose;
+		this.accountId = accountId;
+		this.roomName = roomName;
+		this.name = name;
+		this.note = note;
 	}
 
 	public int getReservationId() {
@@ -77,5 +93,10 @@ public class ReservationWithNames {
 	public String getName() {
 		return name;
 	}
+
+	public String getNote() {
+		return note;
+	}
+	
 
 }

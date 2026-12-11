@@ -1,361 +1,652 @@
 /* =========================================================
-   会議室予約システム — Design System v1
+   会議室予約システム — Design System v2 "Sky + Glass"
    Bootstrap 5.3.3 overrides + shared components
+   ---------------------------------------------------------
+   * The sky layer (#sky) is injected by js/sky.js.
+   * sky.js updates: --sky-top/mid/bot, --star-a, --sun-x/y,
+     --glow, --glow-a, and <html data-sky / data-glass>.
+   * Legacy v1 class names (.card, .table-app, .table-wrap,
+     .search-panel, .page-header, .shortcut-btn …) are kept
+     and restyled, so existing JSPs work without changes.
    ========================================================= */
 
-/* ---------- 1. Design tokens ---------- */
+/* ---------- 0. Design tokens ---------- */
 :root {
-  /* Accent (one color only) */
-  --app-accent:        #2B5FA8;
-  --app-accent-hover:  #234E8C;
-  --app-accent-active: #1D4275;
-  --app-accent-soft:   #EAF1FA;   /* light tint for highlights */
-  --app-accent-rgb:    43, 95, 168;
+  /* Brand */
+  --accent: #2F4F8F;
+  --accent-hover: #26427A;
+  --accent-active: #1F386A;
+  --accent-rgb: 47, 79, 143;
+  --accent-soft: rgba(47, 79, 143, .12);
+  --danger: #B42318;
+  --danger-hover: #951C13;
+  --danger-rgb: 180, 35, 24;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI",
+          "Meiryo", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* Neutral greys */
-  --app-grey-50:  #F7F8FA;  /* page background */
-  --app-grey-100: #F1F3F5;  /* table header, subtle fills */
-  --app-grey-200: #E3E6EA;  /* borders */
-  --app-grey-400: #ADB5BD;  /* disabled, placeholders */
-  --app-grey-600: #6C757D;  /* secondary text */
-  --app-grey-800: #343A40;  /* headings */
-  --app-grey-900: #212529;  /* body text */
+  /* Sky (sky.js overwrites these) */
+  --sky-top: #3a80dc;
+  --sky-mid: #78aeea;
+  --sky-bot: #d2e7fa;
+  --star-a: 0;
 
-  /* Danger (delete + errors only) */
-  --app-danger: #C0392B;
+  /* Light source (sky.js overwrites these) */
+  --sun-x: 50vw;
+  --sun-y: -30vh;
+  --glow: 255, 240, 215;
+  --glow-a: .5;
 
-  /* Spacing scale (4px base) */
-  --app-space-1: .25rem;  /*  4px */
-  --app-space-2: .5rem;   /*  8px */
-  --app-space-3: 1rem;    /* 16px */
-  --app-space-4: 1.5rem;  /* 24px */
-  --app-space-5: 2rem;    /* 32px */
-  --app-space-6: 3rem;    /* 48px */
+  /* Glass — light (default) */
+  --glass-bg: rgba(255, 255, 255, .56);
+  --glass-blur: blur(22px) saturate(1.6);
+  --glass-shadow: 0 18px 40px -18px rgba(20, 35, 80, .35), 0 2px 6px rgba(20, 35, 80, .08);
+  --glass-ink: #1b2540;
+  --glass-muted: #5b6680;
+  --glass-line: rgba(255, 255, 255, .55);   /* table rows / separators only */
+  --glass-band: rgba(255, 255, 255, .28);   /* card header / table head fill */
 
-  /* Radius & shadow */
-  --app-radius:    .5rem;   /* cards, inputs, buttons */
-  --app-radius-sm: .375rem;
-  --app-shadow:    0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  /* Inputs */
+  --field-bg: rgba(255, 255, 255, .62);
+  --field-bg-focus: rgba(255, 255, 255, .85);
+  --field-ink: #1b2540;
+  --field-ph: #8a93a8;
+  --field-radius: 10px;
 
-  /* Bootstrap variable overrides */
-  --bs-primary:          var(--app-accent);
-  --bs-primary-rgb:      var(--app-accent-rgb);
-  --bs-danger:           var(--app-danger);
-  --bs-danger-rgb:       192, 57, 43;
-  --bs-link-color:       var(--app-accent);
-  --bs-link-color-rgb:   var(--app-accent-rgb);
-  --bs-link-hover-color: var(--app-accent-hover);
-  --bs-body-bg:          var(--app-grey-50);
-  --bs-body-color:       var(--app-grey-900);
-  --bs-border-color:     var(--app-grey-200);
-  --bs-border-radius:    var(--app-radius);
-  --bs-body-font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN",
-                         "Yu Gothic UI", "Meiryo", system-ui, -apple-system,
-                         "Segoe UI", sans-serif;
-  --bs-body-font-size:   1rem;      /* 16px: readable on projector */
-  --bs-body-line-height: 1.7;       /* Japanese needs more line height */
+  /* Buttons */
+  --btn-radius: 4px;
+  --btn-ghost-bg: rgba(255, 255, 255, .28);
+  --btn-ghost-border: rgba(255, 255, 255, .8);
+
+  /* Text directly on the sky */
+  --sky-ink: #16203a;
+  --sky-ink-muted: rgba(22, 32, 58, .62);
+  --sky-shadow: none;
+
+  /* Layout */
+  --page-max: 1440px;
+  --gutter: 24px;
+  --topbar-radius: 16px;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+  --space-6: 3rem;
+
+  /* Legacy v1 aliases (old JSPs / inline styles still work) */
+  --app-accent: var(--accent);
+  --app-accent-hover: var(--accent-hover);
+  --app-accent-active: var(--accent-active);
+  --app-accent-rgb: var(--accent-rgb);
+  --app-accent-soft: var(--accent-soft);
+  --app-danger: var(--danger);
+  --app-space-1: var(--space-1);
+  --app-space-2: var(--space-2);
+  --app-space-3: var(--space-3);
+  --app-space-4: var(--space-4);
+  --app-space-5: var(--space-5);
+  --app-space-6: var(--space-6);
+
+  /* Bootstrap overrides */
+  --bs-primary: var(--accent);
+  --bs-primary-rgb: var(--accent-rgb);
+  --bs-danger: var(--danger);
+  --bs-danger-rgb: var(--danger-rgb);
+  --bs-link-color: var(--accent);
+  --bs-link-color-rgb: var(--accent-rgb);
+  --bs-link-hover-color: var(--accent-hover);
+  --bs-body-bg: transparent;                 /* let the sky show through */
+  --bs-body-color: var(--sky-ink);
+  --bs-emphasis-color: var(--sky-ink);
+  --bs-secondary-color: var(--sky-ink-muted);
+  --bs-border-color: var(--glass-line);
+  --bs-border-radius: var(--field-radius);
+  --bs-body-font-family: var(--font);
+  --bs-body-font-size: 1rem;
+  --bs-body-line-height: 1.7;
 }
 
-/* ---------- 2. Base ---------- */
+/* Night: smoky dark glass */
+html[data-glass="dark"] {
+  --glass-bg: rgba(16, 22, 46, .40);
+  --glass-shadow: 0 18px 44px -16px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .2);
+  --glass-ink: #eef2ff;
+  --glass-muted: #b4bdd6;
+  --glass-line: rgba(255, 255, 255, .12);
+  --glass-band: rgba(255, 255, 255, .06);
+  --field-bg: rgba(255, 255, 255, .10);
+  --field-bg-focus: rgba(255, 255, 255, .16);
+  --field-ink: #eef2ff;
+  --field-ph: #9aa4c2;
+  --btn-ghost-bg: rgba(255, 255, 255, .06);
+  --btn-ghost-border: rgba(255, 255, 255, .28);
+}
+
+/* Dark upper sky: white text on the sky */
+html[data-sky="dark"] {
+  --sky-ink: #ffffff;
+  --sky-ink-muted: rgba(255, 255, 255, .78);
+  --sky-shadow: 0 1px 8px rgba(0, 0, 0, .25);
+}
+
+/* ---------- 1. Base ---------- */
+html { background: var(--sky-mid); }        /* fallback before sky.js runs */
 body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: transparent;
+  color: var(--sky-ink);
+  text-shadow: var(--sky-shadow);
+  -webkit-font-smoothing: antialiased;
+  transition: color .6s;
 }
 main { flex: 1 0 auto; }
+h1, .h1 { font-size: 1.5rem;  font-weight: 800; color: inherit; }
+h2, .h2 { font-size: 1.25rem; font-weight: 700; color: inherit; }
+h3, .h3 { font-size: 1.1rem;  font-weight: 700; color: inherit; }
+.bi { line-height: 1; }
+.btn .bi, .nav-link .bi, .navbar-brand .bi { margin-right: .35rem; }
+:focus-visible { outline: 3px solid rgba(var(--accent-rgb), .5); outline-offset: 2px; }
 
-h1, .h1 { font-size: 1.5rem;  font-weight: 700; color: var(--app-grey-800); }
-h2, .h2 { font-size: 1.25rem; font-weight: 700; color: var(--app-grey-800); }
-h3, .h3 { font-size: 1.1rem;  font-weight: 600; color: var(--app-grey-800); }
-
-/* ---------- 3. Header ---------- */
-.app-header {
-  background: #fff;
-  border-bottom: 3px solid var(--app-accent);
-  box-shadow: var(--app-shadow);
+/* ---------- 2. Sky layer (created by sky.js) ---------- */
+#sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-bot) 100%);
 }
-.app-header .container { max-width: 1140px; }
-
-/* Row 1: brand + user */
-.app-header-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--app-space-2);
-  padding: .75rem 0 .6rem;
+#sky .sky-stars { position: absolute; inset: 0; opacity: var(--star-a); }
+#sky .sky-stars i { position: absolute; border-radius: 50%; background: #fff; }
+#sky .sky-light {                     /* light of the invisible sun / moon */
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--sun-x) var(--sun-y),
+    rgba(var(--glow), calc(var(--glow-a) * .9)) 0,
+    rgba(var(--glow), calc(var(--glow-a) * .35)) 35vmax,
+    rgba(var(--glow), 0) 75vmax);
 }
-.app-brand {
-  margin: 0;
-  font-size: 1.25rem;
+
+/* ---------- 3. Glass (borderless) ---------- */
+/* .glass = new name; the rest are v1 names restyled as glass */
+.glass,
+.card,
+.table-wrap,
+.search-panel,
+.shortcut-btn {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: 0;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+  color: var(--glass-ink);
+  text-shadow: none;
+  transition: background-color .6s, color .6s;
+
+  /* Bootstrap colours inside glass */
+  --bs-body-color: var(--glass-ink);
+  --bs-emphasis-color: var(--glass-ink);
+  --bs-secondary-color: var(--glass-muted);
+  --bs-border-color: var(--glass-line);
+}
+/* Reflected sunlight + fine matte grain */
+.glass::before,
+.card::before,
+.table-wrap::before,
+.search-panel::before,
+.shortcut-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(circle at var(--sun-x) var(--sun-y),
+      rgba(var(--glow), calc(var(--glow-a) * .55)) 0,
+      rgba(var(--glow), 0) 70vmax),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.10'/%3E%3C/svg%3E");
+  background-attachment: fixed, scroll;   /* every block lit from the same point */
+}
+.glass > *,
+.card > *,
+.table-wrap > *,
+.search-panel > *,
+.shortcut-btn > * { position: relative; z-index: 1; }
+
+.glass-head,
+.card-header {
+  padding: 16px 20px;
+  background: var(--glass-band);
+  border: 0;
   font-weight: 700;
-  color: var(--app-accent);
-  letter-spacing: .02em;
+  color: var(--glass-ink);
 }
-.app-user-area {
-  display: flex;
-  align-items: center;
-  gap: var(--app-space-3);
+.glass-head .bi,
+.card-header .bi { margin-right: .45rem; color: var(--glass-muted); }
+.glass-body { padding: 28px 30px; }
+
+/* Bootstrap .card internals */
+.card {
+  --bs-card-bg: transparent;
+  --bs-card-border-width: 0;
+  --bs-card-border-radius: 0;
+  --bs-card-inner-border-radius: 0;
+  --bs-card-cap-bg: var(--glass-band);
+  --bs-card-color: var(--glass-ink);
 }
-.app-user {
+.card-body { padding: 28px 30px; }
+.card-footer { background: var(--glass-band); border: 0; }
+
+/* ---------- 4. Text on the sky ---------- */
+.sky-title {
+  color: var(--sky-ink);
+  text-shadow: var(--sky-shadow);
+  font-weight: 800;
+  font-size: 1.35rem;
+  margin: 0 0 .5rem;
+  transition: color .6s;
+}
+.sky-title .bi { margin-right: .4rem; }
+.sky-desc,
+.page-subtitle,
+.dash-date {
+  color: var(--sky-ink-muted);
+  text-shadow: var(--sky-shadow);
   font-size: .9rem;
-  color: var(--app-grey-600);
-}
-.app-role-badge {
-  display: inline-block;
-  margin-left: .35rem;
-  padding: .05rem .55rem;
-  font-size: .75rem;
-  font-weight: 500;
-  color: var(--app-grey-800);
-  background: var(--app-grey-100);
-  border: 1px solid var(--app-grey-200);
-  border-radius: 999px;
+  line-height: 1.9;
+  margin: 0;
+  transition: color .6s;
 }
 
-/* Row 2: navigation buttons (rounded rectangles) */
-.app-nav {
-  display: flex;
-  flex-wrap: wrap;               /* wraps nicely on small screens, no JS needed */
-  align-items: center;
-  gap: var(--app-space-2);
-  padding-bottom: .75rem;
+/* ---------- 5. Top bar (header.jsp) ---------- */
+.app-topbar-wrap {
+  position: sticky;
+  top: 16px;
+  z-index: 1030;
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 16px auto 24px;
+  padding: 0 var(--gutter);
 }
-.app-nav-btn {
-  display: inline-flex;
-  align-items: center;
-  padding: .45rem 1rem;
+.app-topbar {
+  border-radius: var(--topbar-radius);
+  padding: 10px 20px;
+}
+.app-topbar .navbar-brand {
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--glass-ink);
+  margin-right: 18px;
+}
+.app-topbar .navbar-nav { gap: 4px; }
+.app-topbar .nav-link {
+  padding: 8px 14px !important;
+  border-radius: 10px;
+  color: var(--glass-muted);
   font-size: .95rem;
-  font-weight: 500;
-  color: var(--app-grey-800);
-  text-decoration: none;
-  background: var(--app-grey-50);
-  border: 1px solid var(--app-grey-200);
-  border-radius: var(--app-radius);   /* change this one value to adjust roundness */
-  transition: background-color .15s, border-color .15s, color .15s;
+  white-space: nowrap;
+  transition: background-color .2s, color .2s;
 }
-.app-nav-btn:hover,
-.app-nav-btn:focus-visible {
-  color: var(--app-accent);
-  background: var(--app-accent-soft);
-  border-color: var(--app-accent);
+.app-topbar .nav-link .bi { font-size: .9em; margin-right: .3rem; }
+.app-topbar .nav-link:hover { color: var(--glass-ink); background: var(--glass-band); }
+.app-topbar .nav-link.active {
+  color: var(--glass-ink);
+  font-weight: 600;
+  background: rgba(255, 255, 255, .45);
 }
-.app-nav-sep {                    /* thin divider between 予約 and アカウント groups */
-  width: 1px;
-  height: 1.5rem;
-  margin: 0 var(--app-space-1);
-  background: var(--app-grey-200);
+html[data-glass="dark"] .app-topbar .nav-link.active { background: rgba(255, 255, 255, .14); }
+.app-topbar .navbar-toggler {
+  border: 0;
+  padding: 4px 8px;
+  color: var(--glass-ink);
+  font-size: 1.4rem;
+  box-shadow: none;
+}
+.app-topbar .navbar-toggler .bi { margin: 0; }
+@media (max-width: 991.98px) {
+  .app-topbar .navbar-collapse { padding-top: 10px; }
+  .app-topbar .navbar-collapse form { margin-top: 10px !important; }
 }
 
-/* ---------- 4. Page layout ---------- */
-.app-page {                 /* use on <main class="container app-page"> */
-  max-width: 1140px;
-  padding-top: var(--app-space-5);
-  padding-bottom: var(--app-space-6);
+/* ---------- 6. Page layout ---------- */
+.app-page {                       /* <main class="container app-page"> */
+  max-width: var(--page-max);
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+  padding-bottom: var(--space-6);
 }
-.app-page-narrow {          /* forms & confirm pages */
-  max-width: 640px;
-  margin-inline: auto;
-}
-.page-header {
+.app-page-narrow { max-width: 640px; margin-inline: auto; }
+.page-header {                    /* v1: now just a title row on the sky, no line */
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--app-space-3);
-  margin-bottom: var(--app-space-4);
-  padding-bottom: var(--app-space-3);
-  border-bottom: 1px solid var(--app-grey-200);
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 .page-header h1 { margin: 0; }
-.page-subtitle {
-  color: var(--app-grey-600);
-  font-size: .9rem;
-  margin: var(--app-space-1) 0 0;
-}
 
-/* ---------- 5. Cards ---------- */
-.card {
-  border: 1px solid var(--app-grey-200);
-  border-radius: var(--app-radius);
-  box-shadow: var(--app-shadow);
+/* ---------- 7. Forms ---------- */
+.form-label {
+  font-weight: 700;
+  font-size: .92rem;
+  color: var(--glass-ink);
+  margin-bottom: .4rem;
 }
-.card-header {
-  background: #fff;
+.req,
+.form-label .required {           /* required mark: red text, no badge */
+  color: var(--danger);
+  background: none;
+  margin-left: 2px;
+  padding: 0;
+  font-size: inherit;
+  font-weight: 700;
+  vertical-align: baseline;
+}
+html[data-glass="dark"] .req,
+html[data-glass="dark"] .form-label .required { color: #ff8a80; }
+
+.form-control,
+.form-select,
+.input-group-text {
+  min-height: 48px;
+  padding: .55rem .9rem;
+  background-color: var(--field-bg);
+  border: 1px solid transparent;
+  border-radius: var(--field-radius);
+  color: var(--field-ink);
+  transition: background-color .2s, border-color .2s, box-shadow .2s;
+}
+.form-control::placeholder { color: var(--field-ph); }
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--field-bg-focus);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 .2rem var(--accent-soft);
+  color: var(--field-ink);
+}
+html[data-glass="dark"] .form-control:focus,
+html[data-glass="dark"] .form-select:focus {
+  border-color: #8fa8e0;
+  box-shadow: 0 0 0 .2rem rgba(143, 168, 224, .25);
+}
+html[data-glass="dark"] .form-select {
+  --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+html[data-glass="dark"] .form-select option { color: #1b2540; }
+html[data-glass="dark"] input[type="date"],
+html[data-glass="dark"] input[type="time"] { color-scheme: dark; }
+.form-control:disabled,
+.form-select:disabled { opacity: .6; background-color: var(--field-bg); }
+
+.input-group-text { color: var(--glass-muted); padding: 0 14px; }
+.input-group > .input-group-text { border-right: 0; }
+.input-group > .form-control { border-left: 0; }
+.input-group:focus-within .input-group-text { background-color: var(--field-bg-focus); }
+textarea.form-control { min-height: 110px; }
+.form-text { color: var(--glass-muted); font-size: .825rem; }
+.field-error,
+.error {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: .85rem;
+  color: var(--danger);
+}
+html[data-glass="dark"] .field-error,
+html[data-glass="dark"] .error { color: #ff8a80; }
+.mb-field { margin-bottom: var(--space-4); }
+.search-panel { padding: 28px 30px; margin-bottom: var(--space-4); }
+
+/* ---------- 8. Buttons ---------- */
+.btn {
+  --bs-btn-border-radius: var(--btn-radius);
   font-weight: 600;
-  border-bottom: 1px solid var(--app-grey-200);
+  padding: .5rem 1.25rem;
 }
-
-/* ---------- 6. Buttons ---------- */
-.btn { border-radius: var(--app-radius-sm); font-weight: 500; padding: .5rem 1.25rem; }
-.btn-sm { padding: .25rem .75rem; font-size: .875rem; }
+.btn-sm { padding: .25rem .6rem; font-size: .875rem; }
 .btn-lg { padding: .75rem 1.75rem; }
 
 .btn-primary {
-  --bs-btn-bg: var(--app-accent);
-  --bs-btn-border-color: var(--app-accent);
-  --bs-btn-hover-bg: var(--app-accent-hover);
-  --bs-btn-hover-border-color: var(--app-accent-hover);
-  --bs-btn-active-bg: var(--app-accent-active);
-  --bs-btn-active-border-color: var(--app-accent-active);
-  --bs-btn-disabled-bg: var(--app-accent);
-  --bs-btn-disabled-border-color: var(--app-accent);
-  --bs-btn-focus-shadow-rgb: var(--app-accent-rgb);
+  --bs-btn-bg: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-bg: var(--accent-hover);
+  --bs-btn-hover-border-color: var(--accent-hover);
+  --bs-btn-active-bg: var(--accent-active);
+  --bs-btn-active-border-color: var(--accent-active);
+  --bs-btn-disabled-bg: var(--accent);
+  --bs-btn-disabled-border-color: var(--accent);
+  --bs-btn-focus-shadow-rgb: var(--accent-rgb);
 }
 .btn-outline-primary {
-  --bs-btn-color: var(--app-accent);
-  --bs-btn-border-color: var(--app-accent);
-  --bs-btn-hover-bg: var(--app-accent);
-  --bs-btn-hover-border-color: var(--app-accent);
-  --bs-btn-active-bg: var(--app-accent-active);
-  --bs-btn-active-border-color: var(--app-accent-active);
-  --bs-btn-focus-shadow-rgb: var(--app-accent-rgb);
+  --bs-btn-color: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-bg: var(--accent);
+  --bs-btn-hover-border-color: var(--accent);
+  --bs-btn-active-bg: var(--accent-active);
+  --bs-btn-active-border-color: var(--accent-active);
+  --bs-btn-focus-shadow-rgb: var(--accent-rgb);
+  background: var(--btn-ghost-bg);
 }
-.btn-secondary {            /* キャンセル / 戻る = quiet grey */
-  --bs-btn-color: var(--app-grey-800);
-  --bs-btn-bg: #fff;
-  --bs-btn-border-color: var(--app-grey-400);
-  --bs-btn-hover-color: var(--app-grey-900);
-  --bs-btn-hover-bg: var(--app-grey-100);
-  --bs-btn-hover-border-color: var(--app-grey-600);
-  --bs-btn-active-color: var(--app-grey-900);
-  --bs-btn-active-bg: var(--app-grey-200);
-  --bs-btn-active-border-color: var(--app-grey-600);
-}
+html[data-glass="dark"] .btn-outline-primary { --bs-btn-color: #b9cbf5; --bs-btn-border-color: #8fa8e0; }
+
 .btn-danger {
-  --bs-btn-bg: var(--app-danger);
-  --bs-btn-border-color: var(--app-danger);
-  --bs-btn-hover-bg: #A93226;
-  --bs-btn-hover-border-color: #A93226;
-  --bs-btn-active-bg: #922B21;
-  --bs-btn-active-border-color: #922B21;
+  --bs-btn-bg: var(--danger);
+  --bs-btn-border-color: var(--danger);
+  --bs-btn-hover-bg: var(--danger-hover);
+  --bs-btn-hover-border-color: var(--danger-hover);
+  --bs-btn-active-bg: var(--danger-hover);
+  --bs-btn-active-border-color: var(--danger-hover);
 }
 .btn-outline-danger {
-  --bs-btn-color: var(--app-danger);
-  --bs-btn-border-color: var(--app-danger);
-  --bs-btn-hover-bg: var(--app-danger);
-  --bs-btn-hover-border-color: var(--app-danger);
+  --bs-btn-color: var(--danger);
+  --bs-btn-border-color: var(--danger);
+  --bs-btn-hover-bg: var(--danger);
+  --bs-btn-hover-border-color: var(--danger);
+  --bs-btn-active-bg: var(--danger-hover);
+  --bs-btn-active-border-color: var(--danger-hover);
+  background: var(--btn-ghost-bg);
+}
+html[data-glass="dark"] .btn-outline-danger { --bs-btn-color: #ff9b91; --bs-btn-border-color: #e0675c; }
+
+/* Quiet button (キャンセル / 戻る / 編集). .btn-secondary = v1 name */
+.btn-ghost,
+.btn-secondary {
+  --bs-btn-color: var(--glass-ink);
+  --bs-btn-bg: var(--btn-ghost-bg);
+  --bs-btn-border-color: var(--btn-ghost-border);
+  --bs-btn-hover-color: var(--glass-ink);
+  --bs-btn-hover-bg: rgba(255, 255, 255, .5);
+  --bs-btn-hover-border-color: var(--btn-ghost-border);
+  --bs-btn-active-color: var(--glass-ink);
+  --bs-btn-active-bg: rgba(255, 255, 255, .55);
+  --bs-btn-active-border-color: var(--btn-ghost-border);
+}
+html[data-glass="dark"] .btn-ghost,
+html[data-glass="dark"] .btn-secondary {
+  --bs-btn-hover-bg: rgba(255, 255, 255, .14);
+  --bs-btn-active-bg: rgba(255, 255, 255, .18);
+}
+
+/* ログアウト (top bar) */
+.btn-logout {
+  --bs-btn-color: var(--glass-ink);
+  --bs-btn-border-color: var(--glass-ink);
+  --bs-btn-hover-color: var(--glass-ink);
+  --bs-btn-hover-bg: var(--glass-band);
+  --bs-btn-hover-border-color: var(--glass-ink);
+  --bs-btn-active-color: var(--glass-ink);
+  --bs-btn-active-bg: var(--glass-band);
+  --bs-btn-border-radius: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: .4rem 1rem;
 }
 
 /* Bottom button row on forms / confirm pages */
 .form-actions {
   display: flex;
-  justify-content: flex-end;
-  gap: var(--app-space-2);
-  margin-top: var(--app-space-4);
-  padding-top: var(--app-space-3);
-  border-top: 1px solid var(--app-grey-200);
+  justify-content: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
 }
 
-/* ---------- 7. Forms ---------- */
-.form-label {
-  font-weight: 600;
-  font-size: .9rem;
-  color: var(--app-grey-800);
-  margin-bottom: var(--app-space-1);
-}
-.form-label .required {
-  display: inline-block;
-  margin-left: .4rem;
-  padding: 0 .4rem;
-  font-size: .7rem;
-  font-weight: 600;
-  color: #fff;
-  background: var(--app-danger);
-  border-radius: .25rem;
+/* ---------- 9. Tables ---------- */
+.table-glass,
+.table-app,
+.glass .table,
+.card .table,
+.table-wrap .table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--glass-ink);
+  --bs-table-border-color: var(--glass-line);
+  --bs-table-hover-bg: rgba(255, 255, 255, .22);
+  --bs-table-hover-color: var(--glass-ink);
+  margin: 0;
+  color: var(--glass-ink);
   vertical-align: middle;
 }
-.form-control, .form-select {
-  border-radius: var(--app-radius-sm);
-  border-color: var(--app-grey-400);
-  padding: .55rem .75rem;
-}
-.form-control:focus, .form-select:focus {
-  border-color: var(--app-accent);
-  box-shadow: 0 0 0 .2rem rgba(var(--app-accent-rgb), .2);
-}
-.form-text { color: var(--app-grey-600); font-size: .825rem; }
-.field-error, .error {              /* server-side error under a field */
-  display: block;
-  margin-top: var(--app-space-1);
-  font-size: .85rem;
-  color: var(--app-danger);
-}
-.mb-field { margin-bottom: var(--app-space-4); }
-
-/* Search panel above results */
-.search-panel {
-  background: #fff;
-  border: 1px solid var(--app-grey-200);
-  border-radius: var(--app-radius);
-  padding: var(--app-space-4);
-  margin-bottom: var(--app-space-4);
-}
-
-/* ---------- 8. Tables ---------- */
-.table-app {
-  --bs-table-hover-bg: var(--app-accent-soft);
-  background: #fff;
-  margin-bottom: 0;
+.table-glass th, .table-glass td,
+.table-app th,   .table-app td {
+  white-space: nowrap;              /* no wrapping in cells */
   vertical-align: middle;
+  padding: 16px 20px;
 }
+.table-glass thead th,
 .table-app thead th {
-  background: var(--app-grey-100);
-  color: var(--app-grey-800);
   font-size: .85rem;
   font-weight: 600;
-  white-space: nowrap;
-  border-bottom: 1px solid var(--app-grey-200);
+  color: var(--glass-muted);
+  background: var(--glass-band);
+  border-bottom: 0;
 }
-.table-app td { padding-block: .7rem; }
-.table-app .col-actions {
-  text-align: right;
-  white-space: nowrap;
-  width: 1%;
-}
-.table-app .col-actions .btn + .btn { margin-left: .25rem; }
-.table-wrap {
-  border: 1px solid var(--app-grey-200);
-  border-radius: var(--app-radius);
-  overflow: hidden;
-  box-shadow: var(--app-shadow);
-}
-.result-count { color: var(--app-grey-600); font-size: .9rem; }
+.table-glass tbody td,
+.table-app tbody td { font-size: 1.02rem; }
+.table-glass tbody tr:last-child td,
+.table-app tbody tr:last-child td { border-bottom: 0; }
+
+.ops,
+.table-app .col-actions .ops { display: flex; gap: 6px; }
+.table-app .col-actions { white-space: nowrap; width: 1%; }
+.table-app .col-actions .btn + .btn { margin-left: 0; }
+
+.result-count { font-size: .92rem; font-weight: 600; color: var(--sky-ink-muted); }
+.glass .result-count,
+.card .result-count,
+.table-wrap .result-count { color: var(--glass-muted); }
 .empty-state {
   text-align: center;
-  padding: var(--app-space-6) var(--app-space-3);
-  color: var(--app-grey-600);
+  padding: var(--space-6) var(--space-3);
+  color: var(--glass-muted);
 }
 
-/* ---------- 9. Confirm / summary card ---------- */
-.summary-list { margin: 0; }
-.summary-list dt {
+/* ---------- 10. Alerts & warning bar ---------- */
+.alert,
+.warn-bar {
+  border: 0;
+  border-radius: 0;
+  padding: 18px 22px;
   font-weight: 600;
-  font-size: .85rem;
-  color: var(--app-grey-600);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: var(--glass-shadow);
+  text-shadow: none;
 }
+.alert .bi,
+.warn-bar .bi { margin-right: .5rem; }
+
+.warn-bar,
+.alert-warning { background: rgba(255, 236, 170, .55); color: #3d3200; font-size: 1.08rem; margin-bottom: 20px; }
+.warn-bar .bi,
+.alert-warning .bi { color: #C98A00; }
+.alert-danger  { background: rgba(255, 214, 208, .62); color: #7B1B12; }
+.alert-success { background: rgba(214, 242, 226, .62); color: #1E5640; }
+.alert-info    { background: rgba(214, 228, 250, .62); color: #1D3F6E; }
+
+html[data-glass="dark"] .warn-bar,
+html[data-glass="dark"] .alert-warning { background: rgba(120, 95, 20, .45); color: #fff3c4; }
+html[data-glass="dark"] .warn-bar .bi,
+html[data-glass="dark"] .alert-warning .bi { color: #FFD15C; }
+html[data-glass="dark"] .alert-danger  { background: rgba(130, 30, 22, .45); color: #ffd9d4; }
+html[data-glass="dark"] .alert-success { background: rgba(20, 90, 60, .45);  color: #d4f5e3; }
+html[data-glass="dark"] .alert-info    { background: rgba(30, 60, 120, .45); color: #dbe6ff; }
+
+/* ---------- 11. Detail / confirm lists ---------- */
+.detail {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  row-gap: 18px;
+  margin: 0 0 28px;
+}
+.detail dt { font-weight: 500; color: var(--glass-muted); }
+.detail dd { margin: 0; font-weight: 700; font-size: 1.05rem; }
+
+.summary-list { margin: 0; }                         /* v1 */
+.summary-list dt { font-weight: 500; font-size: .85rem; color: var(--glass-muted); }
 .summary-list dd {
   font-size: 1.05rem;
-  margin-bottom: var(--app-space-3);
-  padding-bottom: var(--app-space-2);
-  border-bottom: 1px dashed var(--app-grey-200);
+  font-weight: 700;
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--glass-line);
 }
 .summary-list dd:last-child { border-bottom: 0; margin-bottom: 0; }
-.card-danger { border-top: 4px solid var(--app-danger); }
+.card-danger { border-top: 0; }                      /* v1: borders removed */
 
-/* ---------- 10. Alerts ---------- */
-.alert {
-  border-radius: var(--app-radius-sm);
-  border-width: 0 0 0 4px;
-  padding: .75rem 1rem;
+/* ---------- 12. Dashboard ---------- */
+.dash-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 0 20px 24px;
 }
-.alert-danger  { border-left-color: var(--app-danger); background: #FBEDEB; color: #7B241C; }
-.alert-success { border-left-color: #2E7D5B;         background: #EAF5EF; color: #1E5640; }
-.alert-info    { border-left-color: var(--app-accent); background: var(--app-accent-soft); color: #1D3F6E; }
-.alert-warning { border-left-color: #B7791F;         background: #FDF6E7; color: #6B4A12; }
+.dash-head .sky-title,
+.dash-greeting h1 { font-size: 1.6rem; margin-bottom: .1rem; }
+.dash-head .sky-desc { font-size: 1.05rem; }
 
-/* ---------- 11. Dashboard ---------- */
-.dash-greeting h1 { font-size: 1.6rem; margin-bottom: .25rem; }
-.dash-date { color: var(--app-grey-600); }
+/* Weather pill (filled by sky.js when #weather exists) */
+.weather {
+  border-radius: 999px;
+  padding: 10px 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.weather::before { border-radius: 999px; }
+.weather .w-icon { font-size: 1.15rem; }
+.weather .w-temp { font-weight: 800; font-size: 1.05rem; }
+.weather .w-sep,
+.weather .w-hl   { color: var(--glass-muted); }
+.weather .w-hl   { font-weight: 500; }
+.w-sun, .w-cloudsun   { color: #F2A516; }
+.w-moon, .w-cloudmoon { color: #AFC3F7; }
+.w-clouds { color: #7B879E; }
+.w-fog    { color: #8E99AE; }
+.w-rain   { color: #2F7BC4; }
+.w-snow   { color: #6FB1E3; }
+.w-storm  { color: #7A5CC8; }
+html[data-glass="dark"] .w-clouds,
+html[data-glass="dark"] .w-fog  { color: #C8D0E4; }
+html[data-glass="dark"] .w-rain { color: #7DB8F0; }
+
+/* メニュー card */
+.menu-btns .btn {
+  display: block;
+  width: 100%;
+  padding: .7rem 1rem;
+  margin-bottom: 10px;
+  font-size: 1.02rem;
+}
+.menu-note { font-size: .82rem; color: var(--glass-muted); margin: 6px 0 0; }
+
+/* v1 dashboard pieces (kept so old JSP still renders) */
 .shortcut-btn {
   display: flex;
   flex-direction: column;
@@ -366,53 +657,40 @@ h3, .h3 { font-size: 1.1rem;  font-weight: 600; color: var(--app-grey-800); }
   font-size: 1.1rem;
   font-weight: 600;
   text-decoration: none;
-  color: var(--app-grey-800);
-  background: #fff;
-  border: 1px solid var(--app-grey-200);
-  border-radius: var(--app-radius);
-  box-shadow: var(--app-shadow);
-  transition: border-color .15s, background-color .15s;
 }
-.shortcut-btn:hover, .shortcut-btn:focus-visible {
-  border-color: var(--app-accent);
-  background: var(--app-accent-soft);
-  color: var(--app-accent);
-}
-.shortcut-btn.is-primary {
-  background: var(--app-accent);
-  border-color: var(--app-accent);
-  color: #fff;
-}
-.shortcut-btn.is-primary:hover { background: var(--app-accent-hover); color: #fff; }
+.shortcut-btn:hover { color: var(--accent); }
+.shortcut-btn.is-primary { background: var(--accent); color: #fff; }
 .shortcut-icon { font-size: 1.75rem; line-height: 1; }
+.resv-card { border-left: 0; }
 
-.resv-card { border-left: 4px solid var(--app-accent); }
-.resv-card .resv-time { font-size: 1.15rem; font-weight: 700; color: var(--app-grey-900); }
-.resv-card .resv-room { color: var(--app-accent); font-weight: 600; }
-.resv-card .resv-meta { color: var(--app-grey-600); font-size: .875rem; }
-
-/* ---------- 12. Login ---------- */
+/* ---------- 13. Login ---------- */
 .login-wrap {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--app-space-3);
+  padding: 40px 16px;
 }
-.login-card { width: 100%; max-width: 400px; border-top: 4px solid var(--app-accent); }
-.login-title { color: var(--app-accent); font-weight: 700; text-align: center; }
+.login-box,
+.login-card { width: 100%; max-width: 540px; }
+.login-box .sky-title,
+.login-title { text-align: center; font-size: 1.5rem; font-weight: 800; color: inherit; margin-bottom: 1.25rem; }
+.login-box .glass-body,
+.login-card .card-body { padding: 40px 44px; }
 
-/* ---------- 13. Footer ---------- */
+/* ---------- 14. Footer ---------- */
 .app-footer {
   font-size: .8rem;
-  color: var(--app-grey-600);
+  color: var(--sky-ink-muted);
   text-align: center;
-  padding: var(--app-space-3);
-  border-top: 1px solid var(--app-grey-200);
+  padding: var(--space-3);
 }
 
-/* ---------- 14. Projector / accessibility ---------- */
-:focus-visible { outline: 3px solid rgba(var(--app-accent-rgb), .5); outline-offset: 2px; }
-@media (min-width: 1200px) {
-  .app-page { padding-top: var(--app-space-5); }
+/* ---------- 15. Reduced transparency fallback ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-bg: rgba(255, 255, 255, .86); }
+  html[data-glass="dark"] { --glass-bg: rgba(16, 22, 46, .85); }
 }
+
+.page-title { font-size: 1.5rem; font-weight: 700; color: var(--sky-ink, inherit); }
+.page-description {font-size: .85rem; color: var(--sky-ink-muted, inherit);}

@@ -209,6 +209,14 @@ public class ReservationServlet extends HttpServlet {
 				//検索結果を使えるようにsetAttributeする！
 				request.setAttribute("ReservationWithNames", ReservationWithNamesList);
 			}
+			
+			//S0022詳細追加部分
+			String detailError = (String) session.getAttribute("detailError");
+			if(detailError != null) {
+				request.setAttribute("detailError",detailError);
+				//１回表示したらセッションから消す
+				session.removeAttribute("detailError");
+			}
 
 			request.getRequestDispatcher("/WEB-INF/views/S0021list.jsp").forward(request, response);
 

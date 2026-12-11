@@ -2,43 +2,56 @@
 	pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <!DOCTYPE html>
-<html>
-
+<html lang="ja">
 <head>
 <meta charset="UTF-8">
 <title>ログイン画面</title>
-
 <jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
-
 <body>
+	<main class="login-wrap">
+		<div class="login-box">
 
-	<h1>会議室予約システム</h1>
+			<h1 class="sky-title">
+				<i class="bi bi-calendar-check"></i>会議室予約システム
+			</h1>
 
-	<form method="post" action="login">
+			<div class="glass">
+				<form method="post" action="login" class="glass-body">
 
-		<label for="mail">メールアドレス</label><br> 
-		<input type="email" name="mail" id="mail" maxlength="100" placeholder="taro.yamada@example.com">
+					<div class="mb-4">
+						<label for="mail" class="form-label">メールアドレス</label>
+						<div class="input-group">
+							<span class="input-group-text"><i class="bi bi-envelope"></i></span>
+							<input type="email" name="mail" id="mail" maxlength="100"
+								class="form-control" placeholder="taro.yamada@example.com">
+						</div>
+						<c:if test="${not empty errorMessage}">
+							<p class="error mb-0">${errorMessage}</p>
+						</c:if>
+					</div>
 
-		<br>
+					<div class="mb-4">
+						<label for="password" class="form-label">パスワード</label>
+						<div class="input-group">
+							<span class="input-group-text"><i class="bi bi-lock"></i></span>
+							<input type="password" name="password" id="password" maxlength="30"
+								class="form-control" placeholder="半角英数字８～３０文字">
+						</div>
+						<c:if test="${not empty errorPassword}">
+							<p class="error mb-0">${errorPassword}</p>
+						</c:if>
+					</div>
 
-		<c:if test="${not empty errorMessage}">
-			<p class="error">${errorMessage}</p>
-		</c:if>
+					<button type="submit" class="btn btn-primary w-100 py-2">
+						<i class="bi bi-box-arrow-in-right"></i>ログイン
+					</button>
 
+				</form>
+			</div>
 
-		<label for="password">パスワード</label><br>
-		 <input type="password" name="password" id="password" maxlength = "30" placeholder="半角英数字８～３０文字"> <br>
-
-		<c:if test="${not empty errorPassword}">
-			<p class="error">${errorPassword}</p>
-		</c:if>
-
-
-		<button type="submit">ログイン</button>
-
-	</form>
-
+		</div>
+	</main>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -194,7 +194,8 @@ public class ReservationsDAO {
 							rs.getString("purpose"),
 							rs.getInt("account_id"),
 							rs.getString("room_name"),
-							rs.getString("name"));
+							rs.getString("name"),
+							rs.getString("note"));
 				}
 
 				return null;
