@@ -37,12 +37,26 @@
 		<div>
 			<label for="b">利用日(from)</label> <input type="date" id="b"
 				name="startDate" value="">
+				<c:if test="${not empty error }">
+				<p style="color:red;">
+				<c:out value="${error.startDate }"/>
+				</p>
+				</c:if>
 		</div>
 
 		<div>
 			<label for="c">利用日(to)</label> <input type="date" id="c"
 				name="endDate" value="">
+				<c:if test="${not empty error }">
+				<p style="color:red">
+				<c:out value="${error.endDate }"/>
+				</p>
+				</c:if>
 		</div>
+		
+		<c:if test="${not empty error }">
+		<p style="color:red;"><c:out value="${error.orderDate }"/></p>
+		</c:if>
 
 
 		<div>
@@ -54,6 +68,9 @@
 				<option value="${sessionScope.loginAccount.accountId}">
 					<c:out value="${sessionScope.loginAccount.name}" />
 				</option>
+				
+				<!-- 全件確認を出来たほうが絶対に良いので、指定なしも入れる！ -->
+				<option value="0">指定なし</option>
 				<c:forEach var="account" items="${accountList}">
 					<option value="${account.accountId}">
 						<c:out value="${account.name }" />

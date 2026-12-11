@@ -126,6 +126,18 @@ public class ReservationServlet extends HttpServlet {
 		String startDateStr = request.getParameter("startDate");
 		String endDateStr = request.getParameter("endDate");
 		String accountIdStr = request.getParameter("account_id");
+		
+		//エラー追加内容
+		Map<String, String> error = ValidationException.S0020error(startDateStr, endDateStr);
+		if(!error.isEmpty()) {
+			request.setAttribute("error", error);
+			//プルダウンをした内容は、一度、request.getRequestDispatcherをしてしまいますと、内容が消える
+			//そのため、再度プロダウンをするために、取ってこなければならない、かつS0020に戻す！
+			showSearch(request, response);
+			return;
+			
+		}
+		
 
 		//int型の場合の初期値は、0のため、0で初期化をする必要がある。 - ちなみにこの部分は追加部分のため、条件検索の際に必須ではない。
 		int roomId = 0;
