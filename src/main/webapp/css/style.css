@@ -691,3 +691,6 @@ html[data-glass="dark"] .w-rain { color: #7DB8F0; }
   :root { --glass-bg: rgba(255, 255, 255, .86); }
   html[data-glass="dark"] { --glass-bg: rgba(16, 22, 46, .85); }
 }
+
+.page-title { font-size: 1.5rem; font-weight: 700; color: var(--on-sky, inherit); }
+.page-description {font-size: .85rem; color: var(--on-sky, inherit);}
