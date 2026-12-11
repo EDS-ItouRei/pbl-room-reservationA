@@ -242,7 +242,7 @@ public class ValidationException extends Exception {
 	//単体テストで発生したNGの修正のための追加内容（S0020）
 	public static Map<String, String> S0020error(String startDateStr, String endDateStr) {
 		Map<String, String> error = new HashMap<>();
-		
+
 		//開始日及び終了日の前後関係を確認したいため、LocalDate型の変数を用意する！
 		LocalDate startDate = null;
 		LocalDate endDate = null;
@@ -255,23 +255,23 @@ public class ValidationException extends Exception {
 				error.put("startDate", "利用日を正しい形式で入力してください。");
 			}
 		}
-			
-			if(endDateStr != null && !endDateStr.isBlank()) {
-				try {
-					endDate = LocalDate.parse(endDateStr);
-				}catch(DateTimeParseException e) {
-					error.put("endDate", "利用日を正しい形式で入力してください。");
-				}
+
+		if (endDateStr != null && !endDateStr.isBlank()) {
+			try {
+				endDate = LocalDate.parse(endDateStr);
+			} catch (DateTimeParseException e) {
+				error.put("endDate", "利用日を正しい形式で入力してください。");
 			}
-			
-			if(startDate != null && endDate != null) {
-				if(startDate.isAfter(endDate)) {
-					error.put("orderDate", "利用日の範囲が正しくありません。");
-				}
+		}
+
+		if (startDate != null && endDate != null) {
+			if (startDate.isAfter(endDate)) {
+				error.put("orderDate", "利用日の範囲が正しくありません。");
 			}
-			
-			return error;
-		
+		}
+
+		return error;
+
 	}
 
 }
