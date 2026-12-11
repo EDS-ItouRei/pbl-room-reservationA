@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>>
 
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 
@@ -39,7 +40,7 @@
 
         <%-- 予約登録: /reservations?action=new --%>
         <li class="nav-item">
-          <a class="nav-link ${curPath == '/reservations' && act == 'new' ? 'active' : ''}"
+          <a class="nav-link ${curPath == '/reservations' && fn:startsWith(act, 'new') ? 'active' : ''}"
              href="${ctx}/reservations?action=new">
             <i class="bi bi-calendar-plus"></i>予約登録
           </a>
@@ -47,7 +48,7 @@
 
         <%-- 予約検索: any other /reservations action (search, result, detail, edit, delete...) --%>
         <li class="nav-item">
-          <a class="nav-link ${curPath == '/reservations' && act != 'new' ? 'active' : ''}"
+          <a class="nav-link ${curPath == '/reservations' && !fn:startsWith(act, 'new') ? 'active' : ''}"
              href="${ctx}/reservations?action=search">
             <i class="bi bi-search"></i>予約検索
           </a>
@@ -55,13 +56,13 @@
 
         <c:if test="${isManager}">
           <li class="nav-item">
-            <a class="nav-link ${curPath == '/accounts' && act == 'new' ? 'active' : ''}"
+            <a class="nav-link ${curPath == '/accounts' && fn:startsWith(act, 'new') ? 'active' : ''}"
                href="${ctx}/accounts?action=new">
               <i class="bi bi-person-plus"></i>アカウント登録
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link ${curPath == '/accounts' && act != 'new' ? 'active' : ''}"
+            <a class="nav-link ${curPath == '/accounts' && !fn:startsWith(act, 'new') ? 'active' : ''}"
                href="${ctx}/accounts?action=search">
               <i class="bi bi-people"></i>アカウント検索
             </a>
