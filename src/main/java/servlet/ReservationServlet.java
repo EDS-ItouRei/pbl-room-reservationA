@@ -98,6 +98,14 @@ public class ReservationServlet extends HttpServlet {
 			HttpServletResponse response)
 			throws ServletException, IOException {
 
+		// 新しく検索画面を開いたときは、前回の検索条件をセッションから削除する(検索条件分）
+		//キャンセル部分の追加内容！
+		HttpSession session = request.getSession();
+		session.removeAttribute("search_roomId");
+		session.removeAttribute("search_startDate");
+		session.removeAttribute("search_endDate");
+		session.removeAttribute("search_accountId");
+
 		//会議室及び予約者のプルダウンをサービスメソッドを導入する！
 		try {
 			ReservationService reservationService = new ReservationService(dataSource);
@@ -120,6 +128,9 @@ public class ReservationServlet extends HttpServlet {
 	private void showList(HttpServletRequest request,
 			HttpServletResponse response)
 			throws ServletException, IOException {
+		
+		//セッションの取得をしたい
+		HttpSession session = request.getSession();
 
 		//検索があるかないかでそれぞれ別途に判断する
 		String roomIdStr = request.getParameter("room_id");
@@ -127,17 +138,34 @@ public class ReservationServlet extends HttpServlet {
 		String endDateStr = request.getParameter("endDate");
 		String accountIdStr = request.getParameter("account_id");
 		
+		//キャンセル画面から、戻るときに検索結果一覧内容を保持しておきたい場合
+		//キャンセル部分の追加内容！
+		if(roomIdStr != null || startDateStr != null || endDateStr != null || accountIdStr != null) {
+			//新しく検索された場合の情報をsessionで保持しておきたいため。
+			session.setAttribute("search_roomId",roomIdStr);
+			session.setAttribute("search_startDate",startDateStr);
+			session.setAttribute("search_endDate",endDateStr);
+			session.setAttribute("search_accountId",accountIdStr);
+		}else {
+			//キャンセルで戻ってきたときは、セッションから検索条件を取り出す！
+			//今回の追加内容！
+			roomIdStr = (String) session.getAttribute("search_roomId");
+			startDateStr = (String) session.getAttribute("search_startDate");
+			endDateStr = (String) session.getAttribute("search_endDate");
+			accountIdStr = (String) session.getAttribute("search_accountId");
+
+		}
+
 		//エラー追加内容
 		Map<String, String> error = ValidationException.S0020error(startDateStr, endDateStr);
-		if(!error.isEmpty()) {
+		if (!error.isEmpty()) {
 			request.setAttribute("error", error);
 			//プルダウンをした内容は、一度、request.getRequestDispatcherをしてしまいますと、内容が消える
 			//そのため、再度プロダウンをするために、取ってこなければならない、かつS0020に戻す！
 			showSearch(request, response);
 			return;
-			
+
 		}
-		
 
 		//int型の場合の初期値は、0のため、0で初期化をする必要がある。 - ちなみにこの部分は追加部分のため、条件検索の際に必須ではない。
 		int roomId = 0;
@@ -146,7 +174,6 @@ public class ReservationServlet extends HttpServlet {
 		int accountId = 0;
 
 		//セッションからroleを取得する必要がある！
-		HttpSession session = request.getSession();
 		Account loginUser = (Account) session.getAttribute("loginAccount");
 		int role = loginUser.getRole();
 
