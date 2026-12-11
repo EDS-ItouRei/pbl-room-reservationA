@@ -7,6 +7,8 @@
 <head>
 <meta charset="UTF-8">
 <title>ログイン画面</title>
+
+<jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 
 <body>
@@ -37,5 +39,6 @@
 
 	</form>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
