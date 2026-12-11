@@ -16,6 +16,13 @@
 
 <h2>予約削除確認</h2>
 
+<c:if test="${sessionScope.loginAccount.role == 99}">
+    <p>
+        予約者：
+        <c:out value="${accountName}" />
+    </p>
+</c:if>
+
 <p>以下の予約を削除してもよろしいですか？</p>
 
 <table border="1">

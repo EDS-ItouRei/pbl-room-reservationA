@@ -15,6 +15,14 @@
 
 <h2>予約編集確認</h2>
 
+<c:if test="${sessionScope.loginAccount.role == 99}">
+    <p>
+        予約者：
+        <c:out value="${accountName}" />
+    </p>
+</c:if>
+
+
 <p>以下の内容で予約を更新します。よろしいですか？</p>
 
 <table border="1">

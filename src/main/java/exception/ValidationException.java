@@ -148,40 +148,123 @@ public class ValidationException extends Exception {
 
 		Map<String, String> errors = new LinkedHashMap<>();
 
-		String roomId = request.getParameter("roomId");
-		String date = request.getParameter("reservationDate");
-		String start = request.getParameter("startTime");
-		String end = request.getParameter("endTime");
-		String attendees = request.getParameter("attendees");
-		String purpose = request.getParameter("purpose");
+	    String roomId = request.getParameter("roomId");
+	    String date = request.getParameter("reservationDate");
+	    String start = request.getParameter("startTime");
+	    String end = request.getParameter("endTime");
+	    String attendees = request.getParameter("attendees");
+	    String purpose = request.getParameter("purpose");
+	    String note = request.getParameter("note");
 
-		if (roomId == null || roomId.isBlank()) {
-			errors.put("roomId", "会議室を選択してください。");
-		}
+	    // 会議室チェック
+	    if (roomId == null || roomId.isBlank()) {
+	        errors.put("roomId", "会議室を選択してください。");
+	    } else {
+	        try {
+	            if (Integer.parseInt(roomId) <= 0) {
+	                errors.put("roomId", "会議室を正しく選択してください。");
+	            }
+	        } catch (NumberFormatException e) {
+	            errors.put("roomId", "会議室を正しく選択してください。");
+	        }
+	    }
 
-		if (date == null || date.isBlank()) {
-			errors.put("reservationDate", "利用日を入力してください。");
-		}
+	    // 利用日チェック
+	    LocalDate reservationDate = null;
 
-		if (start == null || start.isBlank()) {
-			errors.put("startTime", "開始時刻を入力してください。");
-		}
+	    if (date == null || date.isBlank()) {
+	        errors.put("reservationDate", "利用日を入力してください。");
+	    } else {
+	        try {
+	            reservationDate = LocalDate.parse(date);
 
-		if (end == null || end.isBlank()) {
-			errors.put("endTime", "終了時刻を入力してください。");
-		}
+	            if (reservationDate.isBefore(LocalDate.now())) {
+	                errors.put("reservationDate", "過去の日付は予約できません。");
+	            }
+	        } catch (DateTimeParseException e) {
+	            errors.put("reservationDate",
+	                    "利用日を正しい形式で入力してください。");
+	        }
+	    }
 
-		if (attendees == null || attendees.isBlank()) {
-			errors.put("attendees", "利用人数を入力してください。");
-		}
+	    // 開始時刻チェック
+	    LocalTime startTime = null;
 
-		if (purpose == null || purpose.isBlank()) {
-			errors.put("purpose", "件名を入力してください。");
-		}
+	    if (start == null || start.isBlank()) {
+	        errors.put("startTime", "開始時刻を入力してください。");
+	    } else {
+	        try {
+	            startTime = LocalTime.parse(start);
+	        } catch (DateTimeParseException e) {
+	            errors.put("startTime", "時刻を正しい形式で入力してください。");
+	        }
+	    }
 
-		if (!errors.isEmpty()) {
-			throw new ValidationException(errors);
-		}
+	    // 終了時刻チェック
+	    LocalTime endTime = null;
+
+	    if (end == null || end.isBlank()) {
+	        errors.put("endTime", "終了時刻を入力してください。");
+	    } else {
+	        try {
+	            endTime = LocalTime.parse(end);
+	        } catch (DateTimeParseException e) {
+	            errors.put("endTime", "時刻を正しい形式で入力してください。");
+	        }
+	    }
+
+	    // 時間の前後チェック
+	    if (startTime != null && endTime != null) {
+	        if (!startTime.isBefore(endTime)) {
+	            errors.put("endTime",
+	                    "終了時刻は開始時刻より後にしてください。");
+	        }
+	    }
+
+	    // 本日の過去時刻チェック
+	    if (reservationDate != null && startTime != null
+	            && reservationDate.equals(LocalDate.now())
+	            && !startTime.isAfter(LocalTime.now())) {
+
+	        errors.put("startTime",
+	                "本日の予約は、現在時刻より後の開始時刻を指定してください。");
+	    }
+
+	    // 予約人数チェック
+	    if (attendees == null || attendees.isBlank()) {
+	        errors.put("attendees", "予約人数を入力してください。");
+	    } else {
+	        try {
+	            int count = Integer.parseInt(attendees);
+
+	            if (count < 1) {
+	                errors.put("attendees",
+	                        "予約人数は1以上で入力してください。");
+	            }
+	        } catch (NumberFormatException e) {
+	            errors.put("attendees",
+	                    "予約人数は数値で入力してください。");
+	        }
+	    }
+
+	    // 件名チェック
+	    if (purpose == null || purpose.isBlank()) {
+	        errors.put("purpose", "件名を入力してください。");
+	    } else if (purpose.length() > 100) {
+	        errors.put("purpose",
+	                "件名は100文字以内で入力してください。");
+	    }
+
+	    // 備考チェック
+	    if (note != null && note.length() > 400) {
+	        errors.put("note",
+	                "備考は400文字以内で入力してください。");
+	    }
+
+	    // 全エラーをまとめて返す
+	    if (!errors.isEmpty()) {
+	        throw new ValidationException(errors);
+	    }
 	}
 
 	//追加：S0030 入力チェック =====

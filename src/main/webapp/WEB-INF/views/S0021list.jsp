@@ -16,6 +16,16 @@
 <jsp:include page="/WEB-INF/views/common/header.jsp" />
 
 	<h1>検索結果</h1>
+	
+	<!-- 予約ID・権限エラー表示 -->
+<c:if test="${not empty sessionScope.detailError}">
+    <p style="color:red;">
+        <c:out value="${sessionScope.detailError}" />
+    </p>
+
+    <c:remove var="detailError" scope="session" />
+</c:if>
+	
 
 	<c:choose>
 		<c:when test="${not empty ReservationWithNames }">
