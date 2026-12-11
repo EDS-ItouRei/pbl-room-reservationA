@@ -52,6 +52,11 @@
         <th>件名</th>
         <td><c:out value="${reservation.purpose}" /></td>
     </tr>
+    
+    <tr>
+    <th>備考</th>
+    <td><c:out value="${reservation.note }"/></td>
+    </tr>
 
 </table>
 

@@ -16,6 +16,12 @@
 <jsp:include page="/WEB-INF/views/common/header.jsp" />
 
 	<h1>検索結果</h1>
+	
+	<c:if test="${not empty detailError}">
+	<p style="color:red;">
+	<c:out value="${detailError}"/>
+	</p>
+	</c:if>
 
 	<c:choose>
 		<c:when test="${not empty ReservationWithNames }">
