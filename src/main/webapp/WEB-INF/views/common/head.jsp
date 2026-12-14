@@ -13,3 +13,4 @@
       href="${pageContext.request.contextPath}/css/style.css">
 <%-- Sky + Glass: NO defer, so colours are set before the first paint --%>
 <script src="${pageContext.request.contextPath}/js/sky.js"></script>
+<script defer src="${pageContext.request.contextPath}/js/glass-select.js"></script>

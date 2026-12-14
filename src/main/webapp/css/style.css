@@ -771,3 +771,156 @@ html[data-glass="dark"] .w-rain { color: #7DB8F0; }
   border-top-left-radius: inherit;
   border-top-right-radius: inherit;
 }
+
+/* ---------- 20. Glass dropdown (js/glass-select.js) ---------- */
+.gsel { position: relative; }
+
+/* real <select>: kept for the form, invisible */
+.gsel-native {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* the button that replaces it */
+.gsel-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  background-image: none;          /* hide Bootstrap's arrow, we use our own */
+  padding-right: 2.75rem;
+}
+.gsel-btn .gsel-label {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.gsel-chev {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--glass-muted);
+  pointer-events: none;
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+}
+.gsel.is-open .gsel-chev { transform: translateY(-50%) rotate(180deg); }
+.gsel.is-open .gsel-btn {
+  background-color: var(--field-bg-focus);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 .2rem var(--accent-soft);
+}
+
+/* the frosted list */
+.gsel-menu {
+  position: absolute;
+  z-index: 1020;                   /* below the sticky top bar (1030) */
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 14px;
+  font-family: var(--font);
+  color: var(--glass-ink);
+  text-shadow: none;
+
+  background-color: rgba(255, 255, 255, .40);   /* see-through */
+  background-image:
+    radial-gradient(circle at var(--sun-x) var(--sun-y),
+      rgba(var(--glow), calc(var(--glow-a) * .5)) 0,
+      rgba(var(--glow), 0) 70vmax),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.10'/%3E%3C/svg%3E");
+  background-attachment: fixed, local;
+  -webkit-backdrop-filter: blur(26px) saturate(1.8);
+  backdrop-filter: blur(26px) saturate(1.8);
+  box-shadow:
+    0 24px 48px -16px rgba(20, 35, 80, .40),
+    0 2px 8px rgba(20, 35, 80, .10),
+    inset 0 1px 0 rgba(255, 255, 255, .7);
+
+  /* closed state */
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-6px);
+  clip-path: inset(0 0 100% 0 round 14px);      /* fully rolled up */
+  transition:
+    clip-path .34s cubic-bezier(.2, .8, .2, 1),
+    transform .34s cubic-bezier(.2, .8, .2, 1),
+    opacity .2s ease,
+    visibility 0s linear .34s;
+}
+/* open: unrolls downwards */
+.gsel-menu.is-open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0 round 14px);
+  transition-delay: 0s;
+}
+/* not enough room below → opens upwards */
+.gsel-menu.is-up { transform: translateY(6px); clip-path: inset(100% 0 0 0 round 14px); }
+.gsel-menu.is-up.is-open { transform: none; clip-path: inset(0 0 0 0 round 14px); }
+
+/* options */
+.gsel-opt {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .6rem .85rem;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .15s, color .15s;
+}
+.gsel-opt .gsel-text { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.gsel-opt .gsel-check { opacity: 0; color: var(--accent); }
+.gsel-opt.is-active { background: rgba(255, 255, 255, .55); }
+.gsel-opt[aria-selected="true"] { font-weight: 700; color: var(--accent); }
+.gsel-opt[aria-selected="true"] .gsel-check { opacity: 1; }
+.gsel-opt[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+
+/* items fade in one after another */
+.gsel-menu.is-open .gsel-opt {
+  animation: gsel-in .28s ease both;
+  animation-delay: calc(var(--i, 0) * 22ms + 40ms);
+}
+@keyframes gsel-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* scrollbar */
+.gsel-menu::-webkit-scrollbar { width: 8px; }
+.gsel-menu::-webkit-scrollbar-thumb { background: rgba(27, 37, 64, .18); border-radius: 8px; }
+
+/* night: smoky dark glass */
+html[data-glass="dark"] .gsel-menu {
+  background-color: rgba(16, 22, 46, .52);
+  box-shadow:
+    0 24px 48px -16px rgba(0, 0, 0, .6),
+    0 2px 8px rgba(0, 0, 0, .25),
+    inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+html[data-glass="dark"] .gsel-opt.is-active { background: rgba(255, 255, 255, .12); }
+html[data-glass="dark"] .gsel-opt[aria-selected="true"],
+html[data-glass="dark"] .gsel-opt .gsel-check { color: #b9cbf5; }
+html[data-glass="dark"] .gsel-menu::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .2); }
+
+/* no animation if the user turned animations off */
+@media (prefers-reduced-motion: reduce) {
+  .gsel-menu, .gsel-chev { transition: none; }
+  .gsel-menu.is-open .gsel-opt { animation: none; }
+}
+/* browsers without blur: make it solid enough to read */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gsel-menu { background-color: rgba(255, 255, 255, .92); }
+  html[data-glass="dark"] .gsel-menu { background-color: rgba(16, 22, 46, .92); }
+}
