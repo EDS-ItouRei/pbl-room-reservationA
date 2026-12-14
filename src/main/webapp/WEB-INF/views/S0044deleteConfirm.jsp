@@ -66,7 +66,7 @@
 								<!-- エラーがあった場合、OKボタンを無効化 -->
 								<button type="submit" class="btn btn-danger px-4 py-2"
 									${not empty errormessage ? 'disabled="disabled"' : ''}>
-									<i class="bi bi-trash3"></i>OK（削除）
+									<i class="bi bi-trash3"></i>削除する
 								</button>
 							</form>
 							<!-- キャンセル -->
