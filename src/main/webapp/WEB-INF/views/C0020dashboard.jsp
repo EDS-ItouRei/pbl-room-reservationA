@@ -88,10 +88,10 @@
 												<td><c:out value="${c.purpose }" /></td>
 												<td>
 													<!-- 予約の詳細 -->
-													<a class="btn btn-sm btn-outline-primary"
-														href="${pageContext.request.contextPath}/reservations?action=detail&id=${c.reservationId}">
-														<i class="bi bi-eye"></i>詳細
-													</a>
+<a class="btn btn-sm btn-outline-primary"
+ href="${pageContext.request.contextPath}/reservations?action=detail&amp;id=${c.reservationId}&amp;returnPage=dashboard">
+ <i class="bi bi-eye"></i>詳細
+</a>
 												</td>
 											</tr>
 										</c:forEach>

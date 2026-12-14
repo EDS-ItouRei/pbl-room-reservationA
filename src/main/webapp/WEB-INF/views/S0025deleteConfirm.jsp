@@ -69,10 +69,11 @@
 								</button>
 							</form>
 							<!-- キャンセル -->
-							<a class="btn btn-ghost px-3 py-2"
-								href="${pageContext.request.contextPath}/reservations?action=detail&amp;id=${reservation.reservationId}">
-								<i class="bi bi-x-lg"></i>キャンセル
-							</a>
+							<!-- キャンセル -->
+<a class="btn btn-ghost px-3 py-2"
+   href="${pageContext.request.contextPath}/reservations?action=cancel&amp;from=delete"">
+    <i class="bi bi-x-lg"></i>キャンセル
+</a>
 						</div>
 
 					</div>

@@ -156,9 +156,9 @@
 								<i class="bi bi-check2"></i>更新
 							</button>
 							<a class="btn btn-ghost px-3 py-2"
-								href="${pageContext.request.contextPath}/reservations?action=detail&amp;id=${editingError ? fn:escapeXml(param.reservationId) : reservation.reservationId}">
-								<i class="bi bi-x-lg"></i>キャンセル
-							</a>
+   href="${pageContext.request.contextPath}/reservations?action=cancel&amp;from=edit">
+    <i class="bi bi-x-lg"></i>キャンセル
+</a>
 						</div>
 
 					</form>
