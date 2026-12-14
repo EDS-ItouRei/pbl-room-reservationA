@@ -22,6 +22,11 @@
 					<p class="sky-desc">社員の氏名・メールアドレス・ロールなどを入力して、新しいアカウントを登録します。</p>
 				</div>
 			</div>
+			
+			<!-- 追加内容 -->
+<c:if test="${not empty errorMessage.common}">
+<p style="color: red;"><c:out value="${errorMessage.common}"/></p>
+</c:if>
 
 			<!-- ===== 右：登録フォーム ===== -->
 			<div class="col-lg-9">

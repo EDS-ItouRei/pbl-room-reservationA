@@ -2,6 +2,7 @@ package servlet;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -340,6 +341,17 @@ public class AccountServlet extends HttpServlet {
 		String password = request.getParameter("password");
 		String passwordConfirm = request.getParameter("passwordConfirm");
 		String roleStr = request.getParameter("role");
+		
+		//追加部分
+				if (name == null && mail == null && password == null && passwordConfirm == null && roleStr == null) {
+					 Map<String, String> errors = new HashMap<>();
+					 errors.put("common", "操作をやり直してください。入力内容が保持されていません。");
+				    // JSPに全体エラー用の枠（${errorMessage}など）があるなら、Mapは不要！
+				    request.setAttribute("errorMessage", errors);
+				    request.getRequestDispatcher("/WEB-INF/views/S0030form.jsp")
+				            .forward(request, response);
+				    return;
+				}	
 
 		// ② staticメソッドなので new せずにクラス名から呼ぶ。戻り値はMap
 		Map<String, String> errors = ValidationException.getValidate(name, mail, password, passwordConfirm, roleStr);
