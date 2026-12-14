@@ -2,7 +2,7 @@
 	pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-sky-intro>
 <head>
 <meta charset="UTF-8">
 <title>ログイン画面</title>

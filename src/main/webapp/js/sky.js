@@ -25,6 +25,14 @@
   var override = null;          // minutes, set by Sky.set()
   var curHour = 12;
 
+  /* ---------- Intro animation (login page: <html data-sky-intro>) ---------- */
+  var INTRO_MS   = 4000;          // animation length (ms)
+  var INTRO_SPAN = 12 * 60;       // how far back to start (minutes) = 12 hours
+  var animating  = false;
+  var intro = root.hasAttribute("data-sky-intro") &&
+              !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (intro) override = realMinutes() - INTRO_SPAN;   // first paint = 12 hours ago
+  
   /* ---------- Sky colour stops: hour 0–23 → [top, middle, bottom] ---------- */
   var STOPS = [
     ["#0b1026", "#141a3a", "#232a55"], // 0  night
@@ -150,7 +158,11 @@
     };
   }
 
-  /* ---------- 3a. Greeting hook: <h1 data-greeting data-name="山田"> ---------- */
+  /* ---------- 3a. Greeting hook (typing animation) ----------
+     <h1 data-greeting data-name="山田">  →  types "こんにちは、山田さん_"     */
+  var TYPE_MS = 200;                 // time per character (ms)
+  var typingTimer = null;
+
   function updateGreeting() {
     var el = document.querySelector("[data-greeting]");
     if (!el) return;
@@ -159,7 +171,40 @@
              : (h >= 11 && h < 18) ? "こんにちは"
              : "お疲れさまです";
     var name = el.getAttribute("data-name") || "";
-    el.textContent = name ? word + "、" + name + "さん" : word;
+    var text = name ? word + "、" + name + "さん" : word;
+
+    // render() runs every minute: only type again when the text actually changes
+    if (el.getAttribute("data-greet-text") === text) return;
+    el.setAttribute("data-greet-text", text);
+    el.setAttribute("aria-label", text);   // screen readers read it once, not letter by letter
+    typeGreeting(el, text);
+  }
+
+  function typeGreeting(el, text) {
+    clearTimeout(typingTimer);
+    el.innerHTML = '<span class="greet-text" aria-hidden="true"></span>' +
+                   '<span class="greet-cursor" aria-hidden="true">_</span>';
+    var out = el.firstChild;
+    var cursor = el.lastChild;
+
+    var reduce = window.matchMedia &&
+                 window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {                        // no animation: show the text at once
+      out.textContent = text;
+      cursor.parentNode.removeChild(cursor);
+      return;
+    }
+
+    var chars = Array.from(text);
+    var i = 0;
+    (function next() {
+      if (i < chars.length) {
+        out.textContent += chars[i++];
+        typingTimer = setTimeout(next, TYPE_MS);
+      } else {
+        cursor.classList.add("is-done"); // blink 3 times, then disappear
+      }
+    })();
   }
 
   /* ---------- 3b. Weather hook: #weather (+ #wIcon, #wTemp, #wHL) ---------- */
@@ -205,6 +250,31 @@
       .catch(function () { box.classList.add("d-none"); });
   }
 
+  /* ---------- Intro: run time forward from -12h to now ---------- */
+  function playIntro() {
+    var end = realMinutes();
+    var start = end - INTRO_SPAN;
+    var t0 = null;
+    animating = true;
+
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / INTRO_MS);                       // 0 → 1
+      var e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; // ease in-out
+      override = start + INTRO_SPAN * e;
+      render();
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        animating = false;
+        override = null;                                               // back to live time
+        render();
+      }
+    }
+    requestAnimationFrame(step);
+  }
+  
+  
   /* ---------- 4. Start ---------- */
   render();                                            // runs in <head>: no colour flash
 
@@ -212,6 +282,7 @@
     mountSky();
     render();
     initWeather();
+	if (intro) playIntro();
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", onReady);
@@ -219,9 +290,11 @@
     onReady();
   }
 
-  setInterval(render, 60 * 1000);                      // follow the real clock
+  setInterval(function () {
+    if (!animating) render();                          // follow the real clock
+  }, 60 * 1000);
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) render();
+    if (!document.hidden && !animating) render();
   });
 
   /* ---------- 5. Console helpers for testing ---------- */

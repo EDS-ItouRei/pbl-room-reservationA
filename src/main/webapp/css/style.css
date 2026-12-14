@@ -178,7 +178,7 @@ h3, .h3 { font-size: 1.1rem;  font-weight: 700; color: inherit; }
   position: relative;
   isolation: isolate;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--topbar-radius);
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
@@ -694,3 +694,80 @@ html[data-glass="dark"] .w-rain { color: #7DB8F0; }
 
 .page-title { font-size: 1.5rem; font-weight: 700; color: var(--sky-ink, inherit); }
 .page-description {font-size: .85rem; color: var(--sky-ink-muted, inherit);}
+
+
+/* ---------- 16. Top bar font ---------- */
+.app-topbar {
+  font-family: "Zen Kaku Gothic New", var(--font);
+  letter-spacing: .03em;
+}
+
+/* ---------- 17. Greeting typing cursor ---------- */
+.greet-cursor {
+  display: inline-block;
+  margin-left: .08em;
+  font-weight: 400;
+}
+/* After typing: blink 3 times, then stay hidden */
+.greet-cursor.is-done {
+  animation: greet-blink 1s step-end 3 forwards;
+}
+@keyframes greet-blink {
+  0%        { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* ---------- 18. Page intro box (left column: title + description) ----------
+   Targets the existing JSP structure:  <div class="col-lg-3"><div class="px-lg-3">
+   New pages can use <div class="page-intro"> instead.                          */
+.page-intro,
+.app-page .col-lg-3 > .px-lg-3 {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 24px 26px !important;        /* overrides Bootstrap's px-lg-3 */
+  border-radius: var(--topbar-radius);  /* 16px, same as the top bar */
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+  transition: background-color .6s;
+}
+
+/* Reflected sunlight + matte grain (same as the other glass blocks) */
+.page-intro::before,
+.app-page .col-lg-3 > .px-lg-3::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(circle at var(--sun-x) var(--sun-y),
+      rgba(var(--glow), calc(var(--glow-a) * .55)) 0,
+      rgba(var(--glow), 0) 70vmax),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.10'/%3E%3C/svg%3E");
+  background-attachment: fixed, scroll;
+}
+.page-intro > *,
+.app-page .col-lg-3 > .px-lg-3 > * { position: relative; z-index: 1; }
+
+/* Text is now on glass, not on the sky → use the glass colours */
+.page-intro .sky-title,
+.app-page .col-lg-3 > .px-lg-3 .sky-title {
+  color: var(--glass-ink);
+  text-shadow: none;
+}
+.page-intro .sky-desc,
+.app-page .col-lg-3 > .px-lg-3 .sky-desc {
+  color: var(--glass-muted);
+  text-shadow: none;
+}
+
+/* ---------- 19. Header strip follows the card's rounded corners ---------- */
+.glass > .glass-head:first-child,
+.card > .card-header:first-child {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
