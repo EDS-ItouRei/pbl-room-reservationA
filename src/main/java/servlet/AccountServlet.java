@@ -273,12 +273,12 @@ public class AccountServlet extends HttpServlet {
 
 		// 自分自身の削除禁止
 		if (loginAccount.getAccountId() == account.getAccountId()) {
-		    errors.append("自分自身のアカウントは削除できません。");
+		    errors.append("自分自身のアカウントは削除できません。\n");
 		}
 
 		// 管理者の削除禁止
 		if (account.getRole() == 99) {
-		    errors.append("管理者アカウントは削除できません。先にロールを変更してください。");
+		    errors.append("管理者アカウントは削除できません。先にロールを変更してください。\n");
 		}
 
 		// 予約ありの削除禁止
@@ -293,7 +293,7 @@ public class AccountServlet extends HttpServlet {
 		}
 
 		if (reservationCount >= 1) {
-		    errors.append("このアカウントには予約が存在するため削除できません。");
+		    errors.append("このアカウントには予約が存在するため削除できません。\n");
 		}
 
 		// エラーがあればまとめて設定
@@ -769,12 +769,12 @@ public class AccountServlet extends HttpServlet {
 
 		// 自分自身の削除禁止
 		if (loginAccount.getAccountId() == account.getAccountId()) {
-		    errors.append("自分自身のアカウントは削除できません。");
+		    errors.append("自分自身のアカウントは削除できません。\n");
 		}
 
 		// 管理者の削除禁止
 		if (account.getRole() == 99) {
-		    errors.append("管理者アカウントは削除できません。先にロールを変更してください。");
+		    errors.append("管理者アカウントは削除できません。先にロールを変更してください。\n");
 		}
 
 		// 予約ありの削除禁止
@@ -789,7 +789,7 @@ public class AccountServlet extends HttpServlet {
 		}
 
 		if (reservationCount >= 1) {
-		    errors.append("このアカウントには予約が存在するため削除できません。");
+		    errors.append("このアカウントには予約が存在するため削除できません。\n");
 		}
 
 		// エラーがあればまとめて設定
