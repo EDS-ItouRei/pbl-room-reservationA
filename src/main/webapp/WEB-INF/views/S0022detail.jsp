@@ -63,40 +63,52 @@
 						</dl>
 
 						<!-- ボタン -->
-						<div class="d-flex flex-wrap gap-2 pt-4" style="border-top:1px solid var(--glass-line);">
+						<!-- ボタン -->
+<div class="d-flex flex-wrap gap-2 pt-4"
+     style="border-top:1px solid var(--glass-line);">
 
-							<!-- 自分の予約または管理者のみ編集・削除可能 -->
-							<c:if test="${canEdit}">
-								<!-- 編集 -->
-								<form action="${pageContext.request.contextPath}/reservations"
-									method="get" class="m-0">
-									<input type="hidden" name="action" value="edit">
-									<input type="hidden" name="id" value="${reservation.reservationId}">
-									<button type="submit" class="btn btn-primary px-4 py-2">
-										<i class="bi bi-pencil"></i>編集
-									</button>
-								</form>
-								<!-- 削除 -->
-								<form action="${pageContext.request.contextPath}/reservations"
-									method="get" class="m-0">
-									<input type="hidden" name="action" value="delConfirm">
-									<input type="hidden" name="id" value="${reservation.reservationId}">
-									<button type="submit" class="btn btn-danger px-4 py-2">
-										<i class="bi bi-trash3"></i>削除
-									</button>
-								</form>
-							</c:if>
+    <!-- 自分の予約または管理者のみ編集・削除可能 -->
+    <c:if test="${canEdit}">
 
-							<!-- キャンセル -->
-							<form action="${pageContext.request.contextPath}/reservations"
-								method="get" class="m-0">
-								<input type="hidden" name="action" value="list">
-								<button type="submit" class="btn btn-ghost px-3 py-2">
-									<i class="bi bi-x-lg"></i>キャンセル
-								</button>
-							</form>
+        <!-- 編集 -->
+        <form action="${pageContext.request.contextPath}/reservations"
+              method="get" class="m-0">
 
-						</div>
+            <input type="hidden" name="action" value="edit">
+            <input type="hidden" name="id" value="${reservation.reservationId}">
+
+            <!-- 追加：詳細画面から来たことを保存 -->
+            <input type="hidden" name="editSource" value="detail">
+
+            <button type="submit" class="btn btn-primary px-4 py-2">
+                <i class="bi bi-pencil"></i>編集
+            </button>
+        </form>
+
+        <!-- 削除 -->
+        <form action="${pageContext.request.contextPath}/reservations"
+              method="get" class="m-0">
+
+            <input type="hidden" name="action" value="delConfirm">
+            <input type="hidden" name="id" value="${reservation.reservationId}">
+
+            <!-- 追加：詳細画面から来たことを保存 -->
+            <input type="hidden" name="editSource" value="detail">
+
+            <button type="submit" class="btn btn-danger px-4 py-2">
+                <i class="bi bi-trash3"></i>削除
+            </button>
+        </form>
+
+    </c:if>
+
+    <!-- キャンセル -->
+    <a class="btn btn-ghost px-3 py-2"
+       href="${pageContext.request.contextPath}/reservations?action=cancel&amp;from=detail">
+        <i class="bi bi-x-lg"></i>キャンセル
+    </a>
+
+</div>
 
 					</div>
 				</div>
