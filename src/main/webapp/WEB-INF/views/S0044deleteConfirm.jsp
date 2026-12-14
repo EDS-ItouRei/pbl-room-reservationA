@@ -9,66 +9,79 @@
 <jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
 <body>
-
 <jsp:include page="/WEB-INF/views/common/header.jsp" />
 
-	<h2>アカウント削除確認</h2>
+	<main class="app-page mx-auto w-100">
+		<div class="row g-4">
 
-	<p>このアカウントを削除します。削除すると元に戻せないため、内容をよく確認してください。管理者ロールのアカウント、予約を1件以上持つアカウント、ログイン中の自分自身のアカウントは削除できません。</p>
+			<!-- ===== 左：画面タイトル・説明 ===== -->
+			<div class="col-lg-3">
+				<div class="px-lg-3">
+					<h1 class="sky-title"><i class="bi bi-trash3"></i>アカウント削除確認</h1>
+					<p class="sky-desc">このアカウントを削除します。削除すると元に戻せないため、内容をよく確認してください。管理者ロールのアカウント、予約を1件以上持つアカウント、ログイン中の自分自身のアカウントは削除できません。</p>
+				</div>
+			</div>
 
-	<p>このアカウントを削除します。よろしいですか？</p>
+			<!-- ===== 右：警告 + 削除対象 ===== -->
+			<div class="col-lg-9">
 
-	<!-- エラーメッセージ表示 -->
-	<c:if test="${not empty errormessage}">
-		<p style="color: red;">
-			<c:out value="${errormessage}" />
-		</p>
-	</c:if>
+				<div class="warn-bar" role="alert">
+					<i class="bi bi-exclamation-triangle-fill"></i>このアカウントを削除します。よろしいですか？
+				</div>
 
-	<table border="1">
-		<tr>
-			<th>氏名</th>
-			<td><c:out value="${account.name}" /></td>
-		</tr>
+				<!-- エラーメッセージ表示 -->
+				<c:if test="${not empty errormessage}">
+					<div class="alert alert-danger" role="alert">
+						<i class="bi bi-exclamation-circle"></i><c:out value="${errormessage}" />
+					</div>
+				</c:if>
 
-		<tr>
-			<th>メールアドレス</th>
-			<td><c:out value="${account.mail}" /></td>
-		</tr>
+				<div class="glass">
+					<div class="glass-body">
 
-		<tr>
-			<th>ロール</th>
-			<td><c:choose>
-					<c:when test="${account.role == 1}">
-                        総務
-                    </c:when>
-					<c:when test="${account.role == 2}">
-                        一般
-                    </c:when>
-					<c:when test="${account.role == 99}">
-                        管理者
-                    </c:when>
-				</c:choose></td>
-		</tr>
-	</table>
+						<dl class="detail">
+							<dt>氏名</dt>
+							<dd><c:out value="${account.name}" /></dd>
 
-	<br>
+							<dt>メールアドレス</dt>
+							<dd><c:out value="${account.mail}" /></dd>
 
-	<!-- 削除確定 -->
-	<form action="${pageContext.request.contextPath}/accounts"
-		method="post" style="display: inline;">
+							<dt>ロール</dt>
+							<dd>
+								<c:choose>
+									<c:when test="${account.role == 1}">総務</c:when>
+									<c:when test="${account.role == 2}">一般</c:when>
+									<c:when test="${account.role == 99}">管理者</c:when>
+								</c:choose>
+							</dd>
+						</dl>
 
-		<input type="hidden" name="action" value="delete"> <input
-			type="hidden" name="id" value="${account.accountId}">
-		<!-- エラーがあった場合、OKボタンを無効化 -->
-		<button type="submit"
-			${not empty errormessage ? 'disabled="disabled"' : ''}>OK（削除）</button>
+						<!-- ボタン -->
+						<div class="d-flex flex-wrap gap-2 pt-4" style="border-top:1px solid var(--glass-line);">
+							<!-- 削除確定 -->
+							<form action="${pageContext.request.contextPath}/accounts"
+								method="post" class="m-0">
+								<input type="hidden" name="action" value="delete">
+								<input type="hidden" name="id" value="${account.accountId}">
+								<!-- エラーがあった場合、OKボタンを無効化 -->
+								<button type="submit" class="btn btn-danger px-4 py-2"
+									${not empty errormessage ? 'disabled="disabled"' : ''}>
+									<i class="bi bi-trash3"></i>OK（削除）
+								</button>
+							</form>
+							<!-- キャンセル -->
+							<a class="btn btn-ghost px-3 py-2"
+								href="${pageContext.request.contextPath}/accounts?action=list">
+								<i class="bi bi-x-lg"></i>キャンセル
+							</a>
+						</div>
 
-	</form>
+					</div>
+				</div>
+			</div>
 
-	<!-- キャンセル -->
-	<a href="${pageContext.request.contextPath}/accounts?action=list">キャンセル
-	</a>
+		</div>
+	</main>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

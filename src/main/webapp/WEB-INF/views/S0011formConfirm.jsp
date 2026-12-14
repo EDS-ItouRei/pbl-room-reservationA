@@ -70,7 +70,7 @@
 						<div class="d-flex gap-2 pt-4" style="border-top:1px solid var(--glass-line);">
 							<button type="submit" name="action" value="insert"
 								class="btn btn-primary px-4 py-2">
-								<i class="bi bi-check2"></i>OK
+								<i class="bi bi-check2"></i>登録する
 							</button>
 							<button type="submit" name="action" value="newBack"
 								class="btn btn-ghost px-3 py-2">
