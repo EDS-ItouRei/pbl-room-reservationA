@@ -342,7 +342,6 @@ public class AccountServlet extends HttpServlet {
 		String passwordConfirm = request.getParameter("passwordConfirm");
 		String roleStr = request.getParameter("role");
 		
-		//追加部分
 				if (name == null && mail == null && password == null && passwordConfirm == null && roleStr == null) {
 					 Map<String, String> errors = new HashMap<>();
 					 errors.put("common", "操作をやり直してください。入力内容が保持されていません。");
