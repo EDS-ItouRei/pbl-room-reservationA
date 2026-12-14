@@ -1,109 +1,109 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <title>予約詳細表示</title>
-    
-    <jsp:include page="/WEB-INF/views/common/head.jsp" />
+<meta charset="UTF-8">
+<title>予約詳細表示</title>
+<jsp:include page="/WEB-INF/views/common/head.jsp" />
 </head>
-
 <body>
-
 <jsp:include page="/WEB-INF/views/common/header.jsp" />
 
-<h2>予約詳細表示</h2>
+	<main class="app-page mx-auto w-100">
+		<div class="row g-4">
 
-<table border="1">
+			<!-- ===== 左：画面タイトル・説明 ===== -->
+			<div class="col-lg-3">
+				<div class="px-lg-3">
+					<h1 class="sky-title"><i class="bi bi-info-circle"></i>予約詳細</h1>
+					<p class="sky-desc">予約の詳細内容を確認します。詳細はすべての利用者が参照でき、「編集」「削除」は自分の予約または管理者の場合にだけ表示されます。</p>
+				</div>
+			</div>
 
-    <tr>
-        <th>会議室</th>
-        <td><c:out value="${reservation.roomName}" /></td>
-    </tr>
+			<!-- ===== 右：予約詳細 ===== -->
+			<div class="col-lg-9">
+				<div class="glass">
+					<div class="glass-body">
 
-    <tr>
-        <th>予約者</th>
-        <td><c:out value="${reservation.name}" /></td>
-    </tr>
+						<dl class="detail">
+							<dt>会議室</dt>
+							<dd><c:out value="${reservation.roomName}" /></dd>
 
-    <tr>
-        <th>利用日</th>
-        <td><c:out value="${reservation.reservationDate}" /></td>
-    </tr>
+							<dt>利用日</dt>
+							<dd><c:out value="${reservation.reservationDate}" /></dd>
 
-    <tr>
-        <th>開始時刻</th>
-        <td><c:out value="${reservation.startTime}" /></td>
-    </tr>
+							<!-- 時間（開始時刻 ～ 終了時刻） -->
+							<dt>時間</dt>
+							<dd>
+								<c:out value="${reservation.startTime}" />
+								～
+								<c:out value="${reservation.endTime}" />
+							</dd>
 
-    <tr>
-        <th>終了時刻</th>
-        <td><c:out value="${reservation.endTime}" /></td>
-    </tr>
+							<dt>予約人数</dt>
+							<dd><c:out value="${reservation.attendees}" />名</dd>
 
-    <tr>
-        <th>利用人数</th>
-        <td><c:out value="${reservation.attendees}" /></td>
-    </tr>
+							<dt>件名</dt>
+							<dd><c:out value="${reservation.purpose}" /></dd>
 
-    <tr>
-        <th>件名</th>
-        <td><c:out value="${reservation.purpose}" /></td>
-    </tr>
-    
-    <tr>
-    <th>備考</th>
-    <td><c:out value="${reservation.note }"/></td>
-    </tr>
+							<dt>予約者</dt>
+							<dd><c:out value="${reservation.name}" /></dd>
 
-</table>
+							<!-- 備考（未入力なら「—」） -->
+							<dt>備考</dt>
+							<dd>
+								<c:choose>
+									<c:when test="${not empty reservation.note}">
+										<c:out value="${reservation.note}" />
+									</c:when>
+									<c:otherwise>—</c:otherwise>
+								</c:choose>
+							</dd>
+						</dl>
 
-<br>
+						<!-- ボタン -->
+						<div class="d-flex flex-wrap gap-2 pt-4" style="border-top:1px solid var(--glass-line);">
 
-<!-- 自分の予約または管理者のみ編集・削除可能 -->
-<c:if test="${canEdit}">
+							<!-- 自分の予約または管理者のみ編集・削除可能 -->
+							<c:if test="${canEdit}">
+								<!-- 編集 -->
+								<form action="${pageContext.request.contextPath}/reservations"
+									method="get" class="m-0">
+									<input type="hidden" name="action" value="edit">
+									<input type="hidden" name="id" value="${reservation.reservationId}">
+									<button type="submit" class="btn btn-primary px-4 py-2">
+										<i class="bi bi-pencil"></i>編集
+									</button>
+								</form>
+								<!-- 削除 -->
+								<form action="${pageContext.request.contextPath}/reservations"
+									method="get" class="m-0">
+									<input type="hidden" name="action" value="delConfirm">
+									<input type="hidden" name="id" value="${reservation.reservationId}">
+									<button type="submit" class="btn btn-danger px-4 py-2">
+										<i class="bi bi-trash3"></i>削除
+									</button>
+								</form>
+							</c:if>
 
-    <!-- 編集 -->
-    <form action="${pageContext.request.contextPath}/reservations"
-          method="get" style="display:inline;">
+							<!-- キャンセル -->
+							<form action="${pageContext.request.contextPath}/reservations"
+								method="get" class="m-0">
+								<input type="hidden" name="action" value="list">
+								<button type="submit" class="btn btn-ghost px-3 py-2">
+									<i class="bi bi-x-lg"></i>キャンセル
+								</button>
+							</form>
 
-        <input type="hidden" name="action" value="edit">
+						</div>
 
-        <input type="hidden" name="id"
-               value="${reservation.reservationId}">
+					</div>
+				</div>
+			</div>
 
-        <button type="submit">編集</button>
-
-    </form>
-
-    <!-- 削除 -->
-    <form action="${pageContext.request.contextPath}/reservations"
-          method="get" style="display:inline;">
-
-        <input type="hidden" name="action" value="delConfirm">
-
-        <input type="hidden" name="id"
-               value="${reservation.reservationId}">
-
-        <button type="submit">削除</button>
-
-    </form>
-
-</c:if>
-
-<!-- キャンセル -->
-<form action="${pageContext.request.contextPath}/reservations"
-      method="get" style="display:inline;">
-
-    <input type="hidden" name="action" value="list">
-
-    <button type="submit">キャンセル</button>
-
-</form>
-
+		</div>
+	</main>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
 </body>
 </html>
