@@ -22,6 +22,11 @@
 					<p class="sky-desc">社員の氏名・メールアドレス・ロールなどを入力して、新しいアカウントを登録します。</p>
 				</div>
 			</div>
+			
+			<!-- 追加内容 -->
+<c:if test="${not empty errorMessage.common}">
+<p style="color: red;"><c:out value="${errorMessage.common}"/></p>
+</c:if>
 
 			<!-- ===== 右：登録フォーム ===== -->
 			<div class="col-lg-9">
@@ -77,9 +82,8 @@
 						<div class="mb-4">
 							<label for="role" class="form-label">ロール<span class="req">*</span></label>
 							<select id="role" name="role" class="form-select">
-								<option value="">選択してください</option>
+								<option value="2"  <c:if test="${empty role || role == '2'}">selected</c:if>>一般</option>
 								<option value="1"  <c:if test="${role == '1'}">selected</c:if>>総務</option>
-								<option value="2"  <c:if test="${role == '2'}">selected</c:if>>一般</option>
 								<option value="99" <c:if test="${role == '99'}">selected</c:if>>管理者</option>
 							</select>
 							<div class="form-text">総務・管理者にはアカウント管理メニューが表示されます。総務は新規登録時に限り管理者を作成できます。</div>
