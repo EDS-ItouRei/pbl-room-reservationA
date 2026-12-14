@@ -267,32 +267,42 @@ public class AccountServlet extends HttpServlet {
 
 		Account loginAccount = (Account) session.getAttribute("loginAccount");
 
-		//削除対象がログイン中の利用者か確認
+		// 削除対象に該当するエラーをまとめる
+		StringBuilder errors = new StringBuilder();
+
+		// 自分自身の削除禁止
 		if (loginAccount.getAccountId() == account.getAccountId()) {
-			request.setAttribute("errormessage", "自分自身のアカウントは削除できません。");
+		    errors.append("自分自身のアカウントは削除できません。");
 		}
 
-		//削除対象のアカウントが管理者か確認
+		// 管理者の削除禁止
 		if (account.getRole() == 99) {
-			request.setAttribute("errormessage", "管理者アカウントは削除できません。先にロールを変更してください。");
+		    errors.append("管理者アカウントは削除できません。先にロールを変更してください。");
 		}
 
-		//削除対象のアカウントに予約があるかどうか確認
-		ReservationService reservationService = new ReservationService(dataSource);
+		// 予約ありの削除禁止
+		ReservationService reservationService =
+		        new ReservationService(dataSource);
 
 		int reservationCount;
-
 		try {
-			reservationCount = reservationService.hasReservations(accountId);
+		    reservationCount = reservationService.hasReservations(accountId);
 		} catch (SQLException e) {
-			throw new ServletException(e);
+		    throw new ServletException(e);
 		}
+
 		if (reservationCount >= 1) {
-			request.setAttribute("errormessage", "このアカウントには予約が存在するため削除できません。");
+		    errors.append("このアカウントには予約が存在するため削除できません。");
 		}
 
+		// エラーがあればまとめて設定
+		if (errors.length() > 0) {
+		    request.setAttribute("errormessage", errors.toString());
+		}
+		
+		// 削除対象のアカウント情報をJSPへ渡す
 		request.setAttribute("account", account);
-
+		
 		request.getRequestDispatcher("/WEB-INF/views/S0044deleteConfirm.jsp")
 				.forward(request, response);
 	}
@@ -575,17 +585,25 @@ public class AccountServlet extends HttpServlet {
 
 				return;
 			}
-			//総務の管理者への変更を制限
+			
+			// 総務による管理者への変更を制限
 			Account loginAccount = (Account) session.getAttribute("loginAccount");
+			Integer beforeRole = (Integer) session.getAttribute("beforeRole");
 
-			if (loginAccount.getRole() == 1 && beforeAccount.getRole() != 99 && afterAccount.getRole() == 99) {
-				request.setAttribute("errormessage", "総務は管理者への昇格はできません。");
+			if (loginAccount.getRole() == 1
+			        && beforeRole != null
+			        && beforeRole != 99
+			        && (beforeAccount.getRole() == 99
+			                || afterAccount.getRole() == 99)) {
 
-				request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
-						.forward(request, response);
+			    request.setAttribute("errormessage",
+			            "総務は管理者への昇格はできません。");
 
-				return;
+			    request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
+			        .forward(request, response);
+			    return;
 			}
+			
 			//最後の管理者の確認
 			if (beforeAccount.getRole() == 99 && afterAccount.getRole() != 99) {
 				boolean hasOtherAdmin = as.hasOtherAdmin(afterAccount.getAccountId());
@@ -735,28 +753,37 @@ public class AccountServlet extends HttpServlet {
 
 		Account loginAccount = (Account) session.getAttribute("loginAccount");
 
-		//削除対象がログイン中の利用者か確認
+		// 削除対象に該当するエラーをまとめる
+		StringBuilder errors = new StringBuilder();
+
+		// 自分自身の削除禁止
 		if (loginAccount.getAccountId() == account.getAccountId()) {
-			request.setAttribute("errormessage", "自分自身のアカウントは削除できません。");
+		    errors.append("自分自身のアカウントは削除できません。");
 		}
 
-		//削除対象のアカウントが管理者か確認
+		// 管理者の削除禁止
 		if (account.getRole() == 99) {
-			request.setAttribute("errormessage", "管理者アカウントは削除できません。先にロールを変更してください。");
+		    errors.append("管理者アカウントは削除できません。先にロールを変更してください。");
 		}
 
-		//削除対象のアカウントに予約があるかどうか確認
-		ReservationService reservationService = new ReservationService(dataSource);
+		// 予約ありの削除禁止
+		ReservationService reservationService =
+		        new ReservationService(dataSource);
 
 		int reservationCount;
-
 		try {
-			reservationCount = reservationService.hasReservations(accountId);
+		    reservationCount = reservationService.hasReservations(accountId);
 		} catch (SQLException e) {
-			throw new ServletException(e);
+		    throw new ServletException(e);
 		}
+
 		if (reservationCount >= 1) {
-			request.setAttribute("errormessage", "このアカウントには予約が存在するため削除できません。");
+		    errors.append("このアカウントには予約が存在するため削除できません。");
+		}
+
+		// エラーがあればまとめて設定
+		if (errors.length() > 0) {
+		    request.setAttribute("errormessage", errors.toString());
 		}
 
 		// エラーがある場合は削除しない

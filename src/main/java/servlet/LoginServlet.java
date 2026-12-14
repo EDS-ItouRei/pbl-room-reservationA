@@ -65,7 +65,7 @@ public class LoginServlet extends HttpServlet {
 		}
 
 		// メールアドレス形式チェック
-		if (!mail.contains("@")) {
+		if (!mail.matches("^[^@\\s]+@[^@.\\s]+\\.[^@.\\s]+$")) {
 			request.setAttribute("errorMessage", "メールアドレスを正しく入力してください。");
 			request.getRequestDispatcher("/WEB-INF/views/C0010login.jsp")
 					.forward(request, response);
@@ -105,8 +105,16 @@ public class LoginServlet extends HttpServlet {
 
 			//ログイン成功
 			HttpSession session = request.getSession();
+			
+			//パスワードを含まないアカウントを作成
+			Account loginAccount = new Account(
+					account.getAccountId(),
+					account.getName(),
+					account.getMail(),
+					account.getRole()
+					);
 
-			session.setAttribute("loginAccount", account);
+			session.setAttribute("loginAccount", loginAccount);
 
 			response.sendRedirect(request.getContextPath() + "/dashboard");
 
