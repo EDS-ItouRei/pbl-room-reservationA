@@ -20,7 +20,10 @@ public class RoomsDAO {
 	// S0010・S0020・S0023 会議室一覧取得
 	public List<Room> findAll() throws SQLException {
 
-		String sql = "select * from rooms order by room_id asc";
+		 String sql = "SELECT room_id, room_name, capacity, floor, active_flg "
+	               + "FROM rooms "
+	               + "WHERE active_flg = 1 "
+	               + "ORDER BY room_id ASC";
 		List<Room> list = new ArrayList<>();
 
 		try (PreparedStatement ps = conn.prepareStatement(sql);
