@@ -22,6 +22,12 @@
 					<p class="sky-desc">会議室・利用日時・予約人数などを入力して、新しい予約を登録します。入力後、内容確認画面で登録内容を確認できます。</p>
 				</div>
 			</div>
+			
+			<!-- 追加内容 -->
+<c:if test="${not empty errorMessage.common}">
+<p style="color: red;"><c:out value="${errorMessage.common}"/></p>
+</c:if>
+			
 
 			<!-- ===== 右：予約登録フォーム ===== -->
 			<div class="col-lg-9">
@@ -96,7 +102,7 @@
 						<!-- 件名 -->
 						<div class="mb-3">
 							<label for="purpose" class="form-label">件名<span class="req">*</span></label>
-							<input type="text" id="purpose" name="purpose" maxlength="100"
+							<input type="text" id="purpose" name="purpose"
 								class="form-control" placeholder="例：定例会議"
 								value="<c:out value='${purpose}'/>">
 							<c:if test="${not empty errors.purpose}">
@@ -107,7 +113,7 @@
 						<!-- 備考 -->
 						<div class="mb-4">
 							<label for="note" class="form-label">備考</label>
-							<textarea id="note" name="note" maxlength="400" rows="4"
+							<textarea id="note" name="note" rows="4"
 								class="form-control"><c:out value="${note}" /></textarea>
 							<c:if test="${not empty errors.note}">
 								<span class="error"><c:out value="${errors.note}" /></span>

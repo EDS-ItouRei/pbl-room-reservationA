@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -804,6 +805,17 @@ public class ReservationServlet extends HttpServlet {
         String note =
                 request.getParameter("note");
 
+    	if (roomIdStr == null && dateStr == null && startStr == null && endStr == null 
+				&& attendeesStr == null && purpose == null && note == null) {
+			 Map<String, String> errors = new HashMap<>();
+			 errors.put("common", "操作をやり直してください。入力内容が保持されていません。");
+		    // JSPに全体エラー用の枠（${errorMessage}など）があるなら、Mapは不要！
+		    request.setAttribute("errorMessage", errors);
+		    request.getRequestDispatcher("/WEB-INF/views/S0010form.jsp")
+		            .forward(request, response);
+		    return;
+		}	
+        
         Map<String, String> errors =
                 ValidationException.validateReservation(
                         roomIdStr,
