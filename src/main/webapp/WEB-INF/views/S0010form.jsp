@@ -43,7 +43,7 @@
 								<c:forEach var="room" items="${rooms}">
 									<option value="${room.roomId}"
 										${roomId == room.roomId ? 'selected' : ''}>
-										<c:out value="${room.roomName}" />（<c:out value="${room.floor}" />階・<c:out value="${room.capacity}" />名）
+										<c:out value="${room.roomName}" />（<c:out value="${room.floor}" />・<c:out value="${room.capacity}" />名）
 									</option>
 								</c:forEach>
 							</select>
