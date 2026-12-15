@@ -118,6 +118,12 @@ public class AccountServlet extends HttpServlet {
 		int role = loginUser.getRole();
 		int accountId = loginUser.getAccountId();
 
+		// ★追加①：上書きされる前の「前回の正しい検索条件」を退避しておく
+		String prevName = (String) session.getAttribute("accountSearchName");
+		String prevMail = (String) session.getAttribute("accountSearchMail");
+		Integer prevRoleObj = (Integer) session.getAttribute("accountSearchRole");
+		int prevRole = (prevRoleObj != null) ? prevRoleObj : 0;
+
 		String name = request.getParameter("account_name");
 		String mail = request.getParameter("account_mail");
 		String roleStr = request.getParameter("role");
@@ -125,27 +131,47 @@ public class AccountServlet extends HttpServlet {
 		// (追加)プルダウン用の検索条件として初期化
 		int searchRole = 0;
 
-		// 新しい検索条件が送られた場合は保存する
-		if (name != null || mail != null || roleStr != null) {
-			if (name != null && name.isBlank()) {
-				name = null;
-			}
-			if (mail != null && mail.isBlank()) {
-				mail = null;
-			}
-			if (roleStr != null && !roleStr.isBlank()) {
-				searchRole = Integer.parseInt(roleStr);
-			}
+		try {
+			// 新しい検索条件が送られた場合は保存する
+			if (name != null || mail != null || roleStr != null) {
+				if (name != null && name.isBlank()) {
+					name = null;
+				}
+				if (mail != null && mail.isBlank()) {
+					mail = null;
+				}
+				if (roleStr != null && !roleStr.isBlank()) {
+					searchRole = Integer.parseInt(roleStr);
 
-			session.setAttribute("accountSearchName", name);
-			session.setAttribute("accountSearchMail", mail);
-			session.setAttribute("accountSearchRole", searchRole);
+					// ★追加②：1（総務）, 2（一般）, 99（管理者）以外はエラーにする！
+					if (searchRole != 1 && searchRole != 2 && searchRole != 99) {
+						throw new NumberFormatException("不正な権限ID");
+					}
 
-		} else {
-			name = (String) session.getAttribute("accountSearchName");
-			mail = (String) session.getAttribute("accountSearchMail");
-			Integer savedRole = (Integer) session.getAttribute("accountSearchRole");
-			searchRole = (savedRole != null) ? savedRole : 0;
+				}
+
+				session.setAttribute("accountSearchName", name);
+				session.setAttribute("accountSearchMail", mail);
+				session.setAttribute("accountSearchRole", searchRole);
+
+			} else {
+				name = (String) session.getAttribute("accountSearchName");
+				mail = (String) session.getAttribute("accountSearchMail");
+				Integer savedRole = (Integer) session.getAttribute("accountSearchRole");
+				searchRole = (savedRole != null) ? savedRole : 0;
+			}
+		} catch (NumberFormatException e) {
+			// ★追加③：role=abcde や role=5 等が来たら、退避していた前回の条件に戻して一覧を保持する
+			name = prevName;
+			mail = prevMail;
+			searchRole = prevRole;
+
+			session.setAttribute("accountSearchName", prevName);
+			session.setAttribute("accountSearchMail", prevMail);
+			session.setAttribute("accountSearchRole", prevRole);
+
+			// ▼ この1行を追加しないと、画面にエラーメッセージが出ません！
+			request.setAttribute("errormessage", "不正な検索条件が指定されました。検索画面からやり直してください。");
 		}
 
 		//ここからは、サービスクラスの呼び出しを行う！
