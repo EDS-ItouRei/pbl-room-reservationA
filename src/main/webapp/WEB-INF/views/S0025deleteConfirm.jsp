@@ -1,5 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -36,7 +38,7 @@
 							<dd><c:out value="${room.roomName}" /></dd>
 
 							<dt>利用日</dt>
-							<dd><c:out value="${reservation.reservationDate}" /></dd>
+							<dd><c:out value="${fn:replace(reservation.reservationDate, '-', '/')}" /></dd>
 
 							<!-- 時間（開始時刻 ～ 終了時刻） -->
 							<dt>時間</dt>
