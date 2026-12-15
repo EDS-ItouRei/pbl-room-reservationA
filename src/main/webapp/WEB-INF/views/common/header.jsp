@@ -16,7 +16,7 @@
        value="${sessionScope.loginAccount.role == 1 || sessionScope.loginAccount.role == 99}" />
 
 <div class="app-topbar-wrap">
-  <nav class="navbar navbar-expand-lg app-topbar glass">
+  <nav class="navbar navbar-expand-xl app-topbar glass">
 
     <a class="navbar-brand" href="${ctx}/dashboard">
       <i class="bi bi-calendar-check"></i>会議室予約システム
@@ -68,18 +68,19 @@
 
       <%-- ログイン中のロール + ログアウト（右端） --%>
       <div class="app-user d-flex align-items-center gap-2">
-        <c:choose>
+              <c:choose>
           <c:when test="${sessionScope.loginAccount.role == 99}">
-            <span class="role-badge role-admin" title="ログイン中のロール">
-              <i class="bi bi-shield-check"></i> 管理者アカウント
+            <span class="role-badge role-admin" tabindex="0"
+                  aria-label="ログイン中のロール：管理者アカウント">
+              <i class="bi bi-shield-check" aria-hidden="true"></i><span class="role-text">管理者アカウント</span>
             </span>
           </c:when>
           <c:when test="${sessionScope.loginAccount.role == 1}">
-            <span class="role-badge" title="ログイン中のロール">
-              <i class="bi bi-briefcase"></i> 総務アカウント
+            <span class="role-badge" tabindex="0"
+                  aria-label="ログイン中のロール：総務アカウント">
+              <i class="bi bi-briefcase" aria-hidden="true"></i><span class="role-text">総務アカウント</span>
             </span>
           </c:when>
-
         </c:choose>
 
         <form action="${ctx}/logout" method="get" class="m-0">
