@@ -924,3 +924,9 @@ html[data-glass="dark"] .gsel-menu::-webkit-scrollbar-thumb { background: rgba(2
   .gsel-menu { background-color: rgba(255, 255, 255, .92); }
   html[data-glass="dark"] .gsel-menu { background-color: rgba(16, 22, 46, .92); }
 }
+
+/* ---------- 21. Rounded warning / alert bars ---------- */
+.warn-bar,
+.alert {
+  border-radius: var(--topbar-radius);   /* 16px, same as the other blocks */
+}
