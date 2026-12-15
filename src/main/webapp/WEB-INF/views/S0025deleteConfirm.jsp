@@ -49,7 +49,13 @@
 							</dd>
 
 							<dt>件名</dt>
-							<dd><c:out value="${reservation.purpose}" /></dd>
+<dd><c:out value="${reservation.purpose}" /></dd>
+
+<dt>利用人数</dt>
+<dd><c:out value="${reservation.attendees}" />人</dd>
+
+<dt>備考</dt>
+<dd><c:out value="${reservation.note}" /></dd>
 
 							<!-- 予約者（管理者のみ表示） -->
 							<c:if test="${sessionScope.loginAccount.role == 99}">
@@ -73,7 +79,7 @@
 							<!-- キャンセル -->
 							<!-- キャンセル -->
 <a class="btn btn-ghost px-3 py-2"
-   href="${pageContext.request.contextPath}/reservations?action=cancel&amp;from=delete"">
+   href="${pageContext.request.contextPath}/reservations?action=cancel&amp;from=delete">
     <i class="bi bi-x-lg"></i>キャンセル
 </a>
 						</div>
