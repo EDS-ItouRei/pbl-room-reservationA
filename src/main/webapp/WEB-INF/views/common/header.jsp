@@ -5,7 +5,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 
 <%-- Which menu item is active?
-     Uses the Servlet path (/dashboard, /reservations, /accounts) + ?action=  --%>
+     Uses the Servlet path (/dashboard, /reservations, /accounts) + ?action= --%>
 <c:set var="curPath" value="${requestScope['jakarta.servlet.forward.servlet_path']}" />
 <c:if test="${empty curPath}">
   <c:set var="curPath" value="${pageContext.request.servletPath}" />
@@ -30,14 +30,12 @@
 
     <div class="collapse navbar-collapse" id="appNav">
       <ul class="navbar-nav me-auto">
-
         <li class="nav-item">
           <a class="nav-link ${curPath == '/dashboard' ? 'active' : ''}"
              href="${ctx}/dashboard">
             <i class="bi bi-speedometer2"></i>ダッシュボード
           </a>
         </li>
-
         <%-- 予約登録: /reservations?action=new --%>
         <li class="nav-item">
           <a class="nav-link ${curPath == '/reservations' && fn:startsWith(act, 'new') ? 'active' : ''}"
@@ -45,7 +43,6 @@
             <i class="bi bi-calendar-plus"></i>予約登録
           </a>
         </li>
-
         <%-- 予約検索: any other /reservations action (search, result, detail, edit, delete...) --%>
         <li class="nav-item">
           <a class="nav-link ${curPath == '/reservations' && !fn:startsWith(act, 'new') ? 'active' : ''}"
@@ -53,7 +50,6 @@
             <i class="bi bi-search"></i>予約検索
           </a>
         </li>
-
         <c:if test="${isManager}">
           <li class="nav-item">
             <a class="nav-link ${curPath == '/accounts' && fn:startsWith(act, 'new') ? 'active' : ''}"
@@ -68,14 +64,30 @@
             </a>
           </li>
         </c:if>
-
       </ul>
 
-      <form action="${ctx}/logout" method="get" class="m-0">
-        <button type="submit" class="btn btn-logout">
-          <i class="bi bi-box-arrow-right"></i>ログアウト
-        </button>
-      </form>
+      <%-- ログイン中のロール + ログアウト（右端） --%>
+      <div class="app-user d-flex align-items-center gap-2">
+        <c:choose>
+          <c:when test="${sessionScope.loginAccount.role == 99}">
+            <span class="role-badge role-admin" title="ログイン中のロール">
+              <i class="bi bi-shield-check"></i> 管理者アカウント
+            </span>
+          </c:when>
+          <c:when test="${sessionScope.loginAccount.role == 1}">
+            <span class="role-badge" title="ログイン中のロール">
+              <i class="bi bi-briefcase"></i> 総務アカウント
+            </span>
+          </c:when>
+
+        </c:choose>
+
+        <form action="${ctx}/logout" method="get" class="m-0">
+          <button type="submit" class="btn btn-logout">
+            <i class="bi bi-box-arrow-right"></i>ログアウト
+          </button>
+        </form>
+      </div>
     </div>
 
   </nav>

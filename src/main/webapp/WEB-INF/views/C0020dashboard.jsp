@@ -41,11 +41,7 @@
 				<p class="sky-desc">
 					<fmt:formatDate value="${now}" pattern="yyyy年M月d日（E）" timeZone="Asia/Tokyo" />
 					&emsp;
-					<c:out value="${sessionScope.loginAccount.name}" /> さん<c:choose>
-						<c:when test="${sessionScope.loginAccount.role == 1}">（総務）</c:when>
-						<c:when test="${sessionScope.loginAccount.role == 2}">（一般）</c:when>
-						<c:when test="${sessionScope.loginAccount.role == 99}">（管理者）</c:when>
-					</c:choose>
+					
 				</p>
 			</div>
 
