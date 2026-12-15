@@ -322,14 +322,7 @@ public class ReservationServlet extends HttpServlet {
 
 		HttpSession session = request.getSession(false);
 
-		if (session == null ||
-				!(session.getAttribute("loginAccount") instanceof Account)) {
-
-			response.sendRedirect(
-					request.getContextPath() + "/login");
-			return;
-		}
-
+		
 		// 元の画面を保存
 		String returnPage = request.getParameter("returnPage");
 
@@ -410,14 +403,6 @@ public class ReservationServlet extends HttpServlet {
 			throws ServletException, IOException {
 
 		HttpSession session = request.getSession(false);
-
-		if (session == null ||
-				!(session.getAttribute("loginAccount") instanceof Account)) {
-
-			response.sendRedirect(
-					request.getContextPath() + "/login");
-			return;
-		}
 
 		Account loginAccount = (Account) session.getAttribute("loginAccount");
 
@@ -549,13 +534,6 @@ public class ReservationServlet extends HttpServlet {
 
 		HttpSession session = request.getSession(false);
 
-		if (session == null ||
-				!(session.getAttribute("loginAccount") instanceof Account)) {
-
-			response.sendRedirect(
-					request.getContextPath() + "/login");
-			return;
-		}
 
 		Account loginAccount = (Account) session.getAttribute("loginAccount");
 
@@ -681,14 +659,7 @@ public class ReservationServlet extends HttpServlet {
 
 		HttpSession session = request.getSession(false);
 
-		if (session == null ||
-				!(session.getAttribute("loginAccount") instanceof Account)) {
-
-			response.sendRedirect(
-					request.getContextPath() + "/login");
-			return;
-		}
-
+		
 		String returnPage = (String) session.getAttribute("returnPage");
 
 		String editSource = (String) session.getAttribute("editSource");
@@ -1100,15 +1071,7 @@ public class ReservationServlet extends HttpServlet {
 
 		HttpSession session = request.getSession(false);
 
-		if (session == null ||
-				!(session.getAttribute("loginAccount") instanceof Account)) {
-
-			response.sendRedirect(
-					request.getContextPath() + "/login");
-
-			return;
-		}
-
+		
 		Account loginAccount = (Account) session.getAttribute("loginAccount");
 
 		int loginId = loginAccount.getAccountId();
@@ -1561,15 +1524,7 @@ public class ReservationServlet extends HttpServlet {
 
 		HttpSession session = request.getSession(false);
 
-		if (session == null ||
-				!(session.getAttribute("loginAccount") instanceof Account)) {
-
-			response.sendRedirect(
-					request.getContextPath() + "/login");
-
-			return;
-		}
-
+		
 		Account loginAccount = (Account) session.getAttribute("loginAccount");
 
 		int loginId = loginAccount.getAccountId();

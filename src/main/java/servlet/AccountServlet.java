@@ -144,7 +144,7 @@ public class AccountServlet extends HttpServlet {
 					searchRole = Integer.parseInt(roleStr);
 
 					// ★追加②：1（総務）, 2（一般）, 99（管理者）以外はエラーにする！
-					if (searchRole != 1 && searchRole != 2 && searchRole != 99) {
+					if (searchRole != 1 && searchRole != 2 && searchRole != 99 && searchRole != 0) {
 						throw new NumberFormatException("不正な権限ID");
 					}
 
