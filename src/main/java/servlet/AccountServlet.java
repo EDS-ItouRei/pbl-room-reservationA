@@ -79,6 +79,12 @@ public class AccountServlet extends HttpServlet {
 	private void showSearch(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
 
+		HttpSession session = request.getSession();
+
+		session.removeAttribute("accountSearchName");
+		session.removeAttribute("accountSearchMail");
+		session.removeAttribute("accountSearchRole");
+
 		try {
 			//サービスを実装する
 			ReservationService reservationService = new ReservationService(dataSource);
@@ -119,19 +125,27 @@ public class AccountServlet extends HttpServlet {
 		// (追加)プルダウン用の検索条件として初期化
 		int searchRole = 0;
 
-		//名前が空白の場合！
-		if (name != null && name.isBlank()) {
-			name = null;
-		}
+		// 新しい検索条件が送られた場合は保存する
+		if (name != null || mail != null || roleStr != null) {
+			if (name != null && name.isBlank()) {
+				name = null;
+			}
+			if (mail != null && mail.isBlank()) {
+				mail = null;
+			}
+			if (roleStr != null && !roleStr.isBlank()) {
+				searchRole = Integer.parseInt(roleStr);
+			}
 
-		//メールが空白の場合！
-		if (mail != null && mail.isBlank()) {
-			mail = null;
-		}
+			session.setAttribute("accountSearchName", name);
+			session.setAttribute("accountSearchMail", mail);
+			session.setAttribute("accountSearchRole", searchRole);
 
-		//roleの設定
-		if (roleStr != null && !roleStr.isBlank()) {
-			searchRole = Integer.parseInt(roleStr);
+		} else {
+			name = (String) session.getAttribute("accountSearchName");
+			mail = (String) session.getAttribute("accountSearchMail");
+			Integer savedRole = (Integer) session.getAttribute("accountSearchRole");
+			searchRole = (savedRole != null) ? savedRole : 0;
 		}
 
 		//ここからは、サービスクラスの呼び出しを行う！
@@ -209,24 +223,23 @@ public class AccountServlet extends HttpServlet {
 			accountId = Integer.parseInt(request.getParameter("id"));
 		} catch (NumberFormatException e) {
 
-		    request.setAttribute("errormessage",
-		        "指定されたアカウントが見つかりません。一覧から選び直してください。");
-		    
-		    HttpSession session = request.getSession(false);
-		    
-		    Account loginAccount = (Account) session.getAttribute("loginAccount");
-		    
-		    try {
-		    		List<Account> accountList = service.searchAccounts(
-		    				 null, 
-		    				 null,
-		    				 0
-		    				    );
-		    		
-		    		request.setAttribute("accountList", accountList);
-		    }catch (SQLException ex){
-		    		throw new ServletException(ex);
-		    }
+			request.setAttribute("errormessage",
+					"指定されたアカウントが見つかりません。一覧から選び直してください。");
+
+			HttpSession session = request.getSession(false);
+
+			Account loginAccount = (Account) session.getAttribute("loginAccount");
+
+			try {
+				List<Account> accountList = service.searchAccounts(
+						null,
+						null,
+						0);
+
+				request.setAttribute("accountList", accountList);
+			} catch (SQLException ex) {
+				throw new ServletException(ex);
+			}
 
 			request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
 					.forward(request, response);
@@ -237,29 +250,27 @@ public class AccountServlet extends HttpServlet {
 		Account account;
 
 		try {
-		    account = service.findById(accountId);
-		    
-		    if(account == null) {
-		    			request.setAttribute("errormessage", "指定されたアカウントが見つかりません。一覧から選び直してください。");
-		    			
-		    			 
-		    		    HttpSession session = request.getSession(false);
-		    		    
-		    		    Account loginAccount = (Account) session.getAttribute("loginAccount");
-		    		    
-		    		    List<Account> accountList = service.searchAccounts(
-			    				 null, 
-			    				 null,
-			    				 0
-			    				    );
-			    		
-			    		request.setAttribute("accountList", accountList);
-			    		
-		    			  request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
-		    		        .forward(request, response);
-		    			  
-		    			  return;
-		    }
+			account = service.findById(accountId);
+
+			if (account == null) {
+				request.setAttribute("errormessage", "指定されたアカウントが見つかりません。一覧から選び直してください。");
+
+				HttpSession session = request.getSession(false);
+
+				Account loginAccount = (Account) session.getAttribute("loginAccount");
+
+				List<Account> accountList = service.searchAccounts(
+						null,
+						null,
+						0);
+
+				request.setAttribute("accountList", accountList);
+
+				request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
+						.forward(request, response);
+
+				return;
+			}
 		} catch (SQLException e) {
 			throw new ServletException(e);
 		}
@@ -273,37 +284,36 @@ public class AccountServlet extends HttpServlet {
 
 		// 自分自身の削除禁止
 		if (loginAccount.getAccountId() == account.getAccountId()) {
-		    errors.append("自分自身のアカウントは削除できません。\n");
+			errors.append("自分自身のアカウントは削除できません。\n");
 		}
 
 		// 管理者の削除禁止
 		if (account.getRole() == 99) {
-		    errors.append("管理者アカウントは削除できません。先にロールを変更してください。\n");
+			errors.append("管理者アカウントは削除できません。先にロールを変更してください。\n");
 		}
 
 		// 予約ありの削除禁止
-		ReservationService reservationService =
-		        new ReservationService(dataSource);
+		ReservationService reservationService = new ReservationService(dataSource);
 
 		int reservationCount;
 		try {
-		    reservationCount = reservationService.hasReservations(accountId);
+			reservationCount = reservationService.hasReservations(accountId);
 		} catch (SQLException e) {
-		    throw new ServletException(e);
+			throw new ServletException(e);
 		}
 
 		if (reservationCount >= 1) {
-		    errors.append("このアカウントには予約が存在するため削除できません。\n");
+			errors.append("このアカウントには予約が存在するため削除できません。\n");
 		}
 
 		// エラーがあればまとめて設定
 		if (errors.length() > 0) {
-		    request.setAttribute("errormessage", errors.toString());
+			request.setAttribute("errormessage", errors.toString());
 		}
-		
+
 		// 削除対象のアカウント情報をJSPへ渡す
 		request.setAttribute("account", account);
-		
+
 		request.getRequestDispatcher("/WEB-INF/views/S0044deleteConfirm.jsp")
 				.forward(request, response);
 	}
@@ -351,16 +361,16 @@ public class AccountServlet extends HttpServlet {
 		String password = request.getParameter("password");
 		String passwordConfirm = request.getParameter("passwordConfirm");
 		String roleStr = request.getParameter("role");
-		
-				if (name == null && mail == null && password == null && passwordConfirm == null && roleStr == null) {
-					 Map<String, String> errors = new HashMap<>();
-					 errors.put("common", "操作をやり直してください。入力内容が保持されていません。");
-				    // JSPに全体エラー用の枠（${errorMessage}など）があるなら、Mapは不要！
-				    request.setAttribute("errorMessage", errors);
-				    request.getRequestDispatcher("/WEB-INF/views/S0030form.jsp")
-				            .forward(request, response);
-				    return;
-				}	
+
+		if (name == null && mail == null && password == null && passwordConfirm == null && roleStr == null) {
+			Map<String, String> errors = new HashMap<>();
+			errors.put("common", "操作をやり直してください。入力内容が保持されていません。");
+			// JSPに全体エラー用の枠（${errorMessage}など）があるなら、Mapは不要！
+			request.setAttribute("errorMessage", errors);
+			request.getRequestDispatcher("/WEB-INF/views/S0030form.jsp")
+					.forward(request, response);
+			return;
+		}
 
 		// ② staticメソッドなので new せずにクラス名から呼ぶ。戻り値はMap
 		Map<String, String> errors = ValidationException.getValidate(name, mail, password, passwordConfirm, roleStr);
@@ -596,25 +606,25 @@ public class AccountServlet extends HttpServlet {
 
 				return;
 			}
-			
+
 			// 総務による管理者への変更を制限
 			Account loginAccount = (Account) session.getAttribute("loginAccount");
 			Integer beforeRole = (Integer) session.getAttribute("beforeRole");
 
 			if (loginAccount.getRole() == 1
-			        && beforeRole != null
-			        && beforeRole != 99
-			        && (beforeAccount.getRole() == 99
-			                || afterAccount.getRole() == 99)) {
+					&& beforeRole != null
+					&& beforeRole != 99
+					&& (beforeAccount.getRole() == 99
+							|| afterAccount.getRole() == 99)) {
 
-			    request.setAttribute("errormessage",
-			            "総務は管理者への昇格はできません。");
+				request.setAttribute("errormessage",
+						"総務は管理者への昇格はできません。");
 
-			    request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
-			        .forward(request, response);
-			    return;
+				request.getRequestDispatcher("/WEB-INF/views/S0042edit.jsp")
+						.forward(request, response);
+				return;
 			}
-			
+
 			//最後の管理者の確認
 			if (beforeAccount.getRole() == 99 && afterAccount.getRole() != 99) {
 				boolean hasOtherAdmin = as.hasOtherAdmin(afterAccount.getAccountId());
@@ -707,24 +717,23 @@ public class AccountServlet extends HttpServlet {
 			accountId = Integer.parseInt(request.getParameter("id"));
 		} catch (NumberFormatException e) {
 
-		    request.setAttribute("errormessage",
-		        "指定されたアカウントが見つかりません。一覧から選び直してください。");
-		    
-		    HttpSession session = request.getSession(false);
-		    Account loginAccount =(Account) session.getAttribute("loginAccount");
+			request.setAttribute("errormessage",
+					"指定されたアカウントが見つかりません。一覧から選び直してください。");
 
-		    try {
-		        List<Account> accountList = service.searchAccounts(
-		            null, 
-		            null,
-		            0
-		        );
+			HttpSession session = request.getSession(false);
+			Account loginAccount = (Account) session.getAttribute("loginAccount");
 
-		        request.setAttribute("accountList", accountList);
+			try {
+				List<Account> accountList = service.searchAccounts(
+						null,
+						null,
+						0);
 
-		    } catch (SQLException ex) {
-		        throw new ServletException(ex);
-		    }
+				request.setAttribute("accountList", accountList);
+
+			} catch (SQLException ex) {
+				throw new ServletException(ex);
+			}
 
 			request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
 					.forward(request, response);
@@ -735,27 +744,26 @@ public class AccountServlet extends HttpServlet {
 		Account account;
 
 		try {
-		    account = service.findById(accountId);
-		    
-		    if(account == null) {
-		    			request.setAttribute("errormessage", "指定されたアカウントが見つかりません。一覧から選び直してください。");
-		    			
-		    			HttpSession session = request.getSession(false);
-		    		    Account loginAccount =(Account) session.getAttribute("loginAccount");
+			account = service.findById(accountId);
 
-		    		    List<Account> accountList = service.searchAccounts(
-		    		        null, 
-		    		        null,
-		    		        0
-		    		    );
+			if (account == null) {
+				request.setAttribute("errormessage", "指定されたアカウントが見つかりません。一覧から選び直してください。");
 
-		    		    request.setAttribute("accountList", accountList);
-		    			
-		    			  request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
-		    		        .forward(request, response);
-		    			  
-		    			  return;
-		    }
+				HttpSession session = request.getSession(false);
+				Account loginAccount = (Account) session.getAttribute("loginAccount");
+
+				List<Account> accountList = service.searchAccounts(
+						null,
+						null,
+						0);
+
+				request.setAttribute("accountList", accountList);
+
+				request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")
+						.forward(request, response);
+
+				return;
+			}
 		} catch (SQLException e) {
 			throw new ServletException(e);
 		}
@@ -769,32 +777,31 @@ public class AccountServlet extends HttpServlet {
 
 		// 自分自身の削除禁止
 		if (loginAccount.getAccountId() == account.getAccountId()) {
-		    errors.append("自分自身のアカウントは削除できません。\n");
+			errors.append("自分自身のアカウントは削除できません。\n");
 		}
 
 		// 管理者の削除禁止
 		if (account.getRole() == 99) {
-		    errors.append("管理者アカウントは削除できません。先にロールを変更してください。\n");
+			errors.append("管理者アカウントは削除できません。先にロールを変更してください。\n");
 		}
 
 		// 予約ありの削除禁止
-		ReservationService reservationService =
-		        new ReservationService(dataSource);
+		ReservationService reservationService = new ReservationService(dataSource);
 
 		int reservationCount;
 		try {
-		    reservationCount = reservationService.hasReservations(accountId);
+			reservationCount = reservationService.hasReservations(accountId);
 		} catch (SQLException e) {
-		    throw new ServletException(e);
+			throw new ServletException(e);
 		}
 
 		if (reservationCount >= 1) {
-		    errors.append("このアカウントには予約が存在するため削除できません。\n");
+			errors.append("このアカウントには予約が存在するため削除できません。\n");
 		}
 
 		// エラーがあればまとめて設定
 		if (errors.length() > 0) {
-		    request.setAttribute("errormessage", errors.toString());
+			request.setAttribute("errormessage", errors.toString());
 		}
 
 		// エラーがある場合は削除しない
@@ -820,6 +827,23 @@ public class AccountServlet extends HttpServlet {
 	//S0042〜S0044共通：対象アカウントが見つからない → S0041へ戻す
 	private void backToList(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
+
+		HttpSession session = request.getSession();
+
+		String name = (String) session.getAttribute("accountSearchName");
+		String mail = (String) session.getAttribute("accountSearchMail");
+		Integer roleObj = (Integer) session.getAttribute("accountSearchRole");
+		int role = (roleObj != null) ? roleObj : 0;
+
+		try {
+			AccountService service = new AccountService(dataSource);
+			List<Account> accountList = service.searchAccounts(name, mail, role);
+			request.setAttribute("accountList", accountList);
+
+		} catch (SQLException e) {
+			throw new ServletException(e);
+		}
+
 		request.setAttribute("errormessage",
 				"指定されたアカウントが見つかりません。一覧から選び直してください。");
 		request.getRequestDispatcher("/WEB-INF/views/S0041list.jsp")

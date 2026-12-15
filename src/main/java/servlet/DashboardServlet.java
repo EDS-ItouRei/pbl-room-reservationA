@@ -60,7 +60,7 @@ public class DashboardServlet extends HttpServlet {
 			//System.out.println("取得した件数：" + c0020List.size() + " / ログインID：" + accountId);
 
 			if (c0020List == null || c0020List.isEmpty()) {
-				request.setAttribute("schedule", "今後の予定はまだありません！");
+				request.setAttribute("schedule", "今後の予定は未定です。");
 			} else {
 				request.setAttribute("c0020List", c0020List);
 			}
