@@ -22,22 +22,30 @@
 					<p class="sky-desc">会議室・利用日時・予約人数などを入力して、新しい予約を登録します。入力後、内容確認画面で登録内容を確認できます。</p>
 				</div>
 			</div>
-			
-			<!-- 追加内容 -->
-<c:if test="${not empty errorMessage.common}">
-<p style="color: red;"><c:out value="${errorMessage.common}"/></p>
-</c:if>
-			
 
 			<!-- ===== 右：予約登録フォーム ===== -->
 			<div class="col-lg-9">
+
+				<!-- 追加内容 -->
+				<c:if test="${not empty errorMessage.common}">
+					<div class="alert alert-danger" role="alert">
+						<i class="bi bi-exclamation-circle"></i><c:out value="${errorMessage.common}"/>
+					</div>
+				</c:if>
+
 				<div class="glass">
 					<form action="${pageContext.request.contextPath}/reservations"
 						method="post" class="glass-body" novalidate>
 
 						<!-- 会議室 -->
 						<div class="mb-3">
-							<label for="roomId" class="form-label">会議室<span class="req">*</span></label>
+							<div class="room-label-row">
+								<label for="roomId" class="form-label">会議室<span class="req">*</span></label>
+								<button type="button" class="room-info-link" data-room-info="roomId"
+									aria-controls="roomInfo" aria-expanded="false">
+									<i class="bi bi-info-circle"></i>会議室詳細情報
+								</button>
+							</div>
 							<select id="roomId" name="roomId" class="form-select">
 								<option value="">選択してください</option>
 								<c:forEach var="room" items="${rooms}">
@@ -131,7 +139,57 @@
 			</div>
 
 		</div>
+
+				<!-- ===== 会議室詳細情報（ポップアップ）：rooms（DB）＋ 設備・内線番号 ===== -->
+		<div class="room-pop" id="roomInfo" role="dialog" aria-labelledby="roomInfoTitle" tabindex="-1" hidden>
+			<div class="room-pop-head">
+				<div>
+					<div class="room-pop-title" id="roomInfoTitle"><i class="bi bi-building"></i>会議室詳細情報</div>
+					<div class="room-pop-sub">行をクリックすると、その会議室を選択できます</div>
+				</div>
+				<button type="button" class="room-pop-close" aria-label="閉じる"><i class="bi bi-x-lg"></i></button>
+			</div>
+			<div class="room-pop-body">
+				<table class="room-table">
+					<thead>
+						<tr>
+							<th aria-label="選択中"></th>
+							<th>会議室</th>
+							<th>所在階</th>
+							<th class="num">定員</th>
+							<th>設備</th>
+							<th class="num">内線番号</th>
+						</tr>
+					</thead>
+					<tbody>
+						<c:forEach var="room" items="${rooms}">
+							<%-- 設備・内線番号（DBにない情報を room_id で追加） --%>
+							<c:choose>
+								<c:when test="${room.roomId == 1}"><c:set var="equip" value="プロジェクター、ホワイトボード" /><c:set var="ext" value="301" /></c:when>
+								<c:when test="${room.roomId == 2}"><c:set var="equip" value="ホワイトボード" /><c:set var="ext" value="302" /></c:when>
+								<c:when test="${room.roomId == 3}"><c:set var="equip" value="大型モニター" /><c:set var="ext" value="401" /></c:when>
+								<c:when test="${room.roomId == 4}"><c:set var="equip" value="プロジェクター、マイク" /><c:set var="ext" value="501" /></c:when>
+								<c:when test="${room.roomId == 5}"><c:set var="equip" value="" /><c:set var="ext" value="101" /></c:when>
+								<c:when test="${room.roomId >= 6 && room.roomId <= 8}"><c:set var="equip" value="Webカメラ、ヘッドセット" /><c:set var="ext" value="" /></c:when>
+								<c:when test="${room.roomId == 9}"><c:set var="equip" value="ホワイトボード" /><c:set var="ext" value="2201" /></c:when>
+								<c:otherwise><c:set var="equip" value="" /><c:set var="ext" value="" /></c:otherwise>
+							</c:choose>
+							<tr data-room-id="${room.roomId}">
+								<td class="chk"><i class="bi bi-check2"></i></td>
+								<td><c:out value="${room.roomName}" /></td>
+								<td><c:out value="${room.floor}" /></td>
+								<td class="num"><c:out value="${room.capacity}" /></td>
+								<td class="${empty equip ? 'none' : ''}"><c:out value="${empty equip ? '—' : equip}" /></td>
+								<td class="num ${empty ext ? 'none' : ''}"><c:out value="${empty ext ? '—' : ext}" /></td>
+							</tr>
+						</c:forEach>
+					</tbody>
+				</table>
+			</div>
+		</div>
 	</main>
+
+<script src="${pageContext.request.contextPath}/js/room-info.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
