@@ -924,3 +924,43 @@ html[data-glass="dark"] .gsel-menu::-webkit-scrollbar-thumb { background: rgba(2
   .gsel-menu { background-color: rgba(255, 255, 255, .92); }
   html[data-glass="dark"] .gsel-menu { background-color: rgba(16, 22, 46, .92); }
 }
+
+/* ---------- 21. Rounded warning / alert bars ---------- */
+.warn-bar,
+.alert {
+  border-radius: var(--topbar-radius);   /* 16px, same as the other blocks */
+}
+
+/* ---------- 22. Role badge (top bar, left of ログアウト) ---------- */
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .3rem .8rem;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--glass-ink);
+  background: var(--glass-band);
+  box-shadow: inset 0 0 0 1px var(--glass-line);
+}
+.role-badge .bi { margin: 0; font-size: .9em; }
+
+/* 管理者: accent tint so it stands out a little */
+.role-badge.role-admin {
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), .12);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .25);
+}
+html[data-glass="dark"] .role-badge.role-admin {
+  color: #b9cbf5;
+  background: rgba(143, 168, 224, .16);
+  box-shadow: inset 0 0 0 1px rgba(143, 168, 224, .3);
+}
+
+/* Mobile menu: badge + ログアウト sit together under the links */
+@media (max-width: 991.98px) {
+  .app-topbar .app-user { margin-top: 10px; }
+  .app-topbar .app-user form { margin-top: 0 !important; }
+}
