@@ -62,7 +62,7 @@
 											: (editingError
 												? (room.roomId == param.roomId ? 'selected' : '')
 												: (room.roomId == reservation.roomId ? 'selected' : ''))}>
-										<c:out value="${room.roomName}" />
+										<c:out value="${room.roomName}" />（<c:out value="${room.floor}" />・<c:out value="${room.capacity}" />名）
 									</option>
 								</c:forEach>
 							</select>

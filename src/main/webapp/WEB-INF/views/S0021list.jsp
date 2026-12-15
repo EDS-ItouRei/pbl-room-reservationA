@@ -73,7 +73,7 @@
 														</c:if>
 													</div>
 												</td>
-												<td><c:out value="${r.reservationDate}" /></td>
+												<td><c:out value="${fn:replace(r.reservationDate, '-', '/')}" /></td>
 												<td><c:out value="${r.startTime }" />-<c:out value="${r.endTime }" /></td>
 												<td><c:out value="${r.roomName}" /></td>
 												<td><c:out value="${r.attendees }" />名</td>
