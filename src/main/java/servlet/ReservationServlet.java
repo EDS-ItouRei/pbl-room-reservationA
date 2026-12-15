@@ -252,7 +252,7 @@ public class ReservationServlet extends HttpServlet {
 
                 request.setAttribute(
                         "errorMessage",
-                        "検索結果がございません！");
+                        "該当する予約がありません。");
 
             } else {
 
