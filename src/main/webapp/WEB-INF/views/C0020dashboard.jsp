@@ -82,7 +82,7 @@
 									<tbody>
 										<c:forEach var="c" items="${c0020List}">
 											<tr>
-												<td><c:out value="${c.reservationDate }" /></td>
+												<td><c:out value="${fn:replace(c.reservationDate, '-', '/')}" /></td>
 												<td><c:out value="${c.startTime }" />-<c:out value="${c.endTime }" /></td>
 												<td><c:out value="${c.roomName }" /></td>
 												<td><c:out value="${c.purpose }" /></td>

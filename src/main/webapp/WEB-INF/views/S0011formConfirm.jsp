@@ -2,6 +2,8 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -36,7 +38,7 @@
 
 							<!-- 利用日 -->
 							<dt>利用日</dt>
-							<dd><c:out value="${sessionScope.newReservation.reservationDate}"/></dd>
+							<dd><c:out value="${fn:replace(sessionScope.newReservation.reservationDate, '-', '/')}"/></dd>
 
 							<!-- 時間（開始時刻 ～ 終了時刻） -->
 							<dt>時間</dt>
