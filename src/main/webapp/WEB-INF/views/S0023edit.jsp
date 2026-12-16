@@ -43,12 +43,12 @@
 							value="${editingError ? fn:escapeXml(param.reservationId) : reservation.reservationId}">
 
 						<!-- 予約者名（表示専用・管理者のみ） -->
-						<c:if test="${sessionScope.loginAccount.role == 99}">
+						
 							<dl class="detail mb-3">
 								<dt>予約者</dt>
-								<dd><c:out value="${accountName}" /></dd>
+								<dd><c:out value="${sessionScope.accountName}" /></dd>
 							</dl>
-						</c:if>
+						
 
 						<!-- 会議室 -->
 						<div class="mb-3">
