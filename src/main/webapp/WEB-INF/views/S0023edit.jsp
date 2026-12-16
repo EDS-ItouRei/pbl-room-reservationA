@@ -56,15 +56,21 @@
 							<select id="roomId" name="roomId" class="form-select" required>
 								<option value="">選択してください</option>
 								<c:forEach var="room" items="${rooms}">
-									<option value="${room.roomId}"
-										${not empty errors.roomId
-											? ''
-											: (editingError
-												? (room.roomId == param.roomId ? 'selected' : '')
-												: (room.roomId == reservation.roomId ? 'selected' : ''))}>
-										<c:out value="${room.roomName}" />（<c:out value="${room.floor}" />・<c:out value="${room.capacity}" />名）
-									</option>
-								</c:forEach>
+
+    <c:set var="selectedRoomId"
+           value="${editingError ? param.roomId : reservation.roomId}" />
+
+    <option value="${room.roomId}"
+        ${selectedRoomId.toString() eq room.roomId.toString()
+            ? 'selected' : ''}>
+
+        <c:out value="${room.roomName}" />
+        （<c:out value="${room.floor}" />・
+        <c:out value="${room.capacity}" />名）
+
+    </option>
+
+</c:forEach>
 							</select>
 							<c:if test="${not empty errors.roomId}">
 								<span class="error"><c:out value="${errors.roomId}" /></span>
