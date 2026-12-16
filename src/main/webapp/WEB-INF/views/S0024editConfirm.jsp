@@ -28,10 +28,10 @@
 
 						<dl class="detail">
 							<!-- 予約者（管理者のみ表示） -->
-							<c:if test="${sessionScope.loginAccount.role == 99}">
+							
 								<dt>予約者</dt>
-								<dd><c:out value="${accountName}" /></dd>
-							</c:if>
+								<dd><c:out value="${sessionScope.accountName}" /></dd>
+							
 
 							<dt>会議室</dt>
 							<dd><c:out value="${room.roomName}" /></dd>

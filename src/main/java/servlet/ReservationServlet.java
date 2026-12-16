@@ -384,6 +384,8 @@ public class ReservationServlet extends HttpServlet {
 
 			request.setAttribute(
 					"canEdit", canEdit);
+			
+			
 
 			request.getRequestDispatcher(
 					"/WEB-INF/views/S0022detail.jsp")
@@ -505,13 +507,10 @@ public class ReservationServlet extends HttpServlet {
 			request.setAttribute(
 					"rooms", rs.findAllRooms());
 
-			if (role == 99) {
-
-				ReservationWithNames details = rs.getReservationDetail(id);
-
-				request.setAttribute(
-						"accountName", details.getName());
-			}
+			
+			    ReservationWithNames details = rs.getReservationDetail(id);
+			    session.setAttribute("accountName", details.getName());
+			
 
 			session.removeAttribute("editReservation");
 
@@ -1418,6 +1417,7 @@ public class ReservationServlet extends HttpServlet {
 			rs.updateReservation(reservation);
 
 			session.removeAttribute("editReservation");
+			session.removeAttribute("accountName");
 
 			response.sendRedirect(
 					request.getContextPath() + "/dashboard");
