@@ -801,12 +801,19 @@ public class ReservationServlet extends HttpServlet {
 				room = rs.findRoomById(
 						Integer.parseInt(roomIdStr));
 
-				if (room == null) {
+				if (room == null || room.getActiveFlg()== 0) {
 
 					errors.put(
 							"roomId",
 							"指定された会議室が見つかりません。選択し直してください。");
 				}
+				
+				//Active flag チェック
+			    else if (room.getActiveFlg() == 0) {
+			        errors.put(
+			                "roomId",
+			                "指定された会議室は現在利用できません。選択し直してください。");
+			    }
 			}
 
 			// 定員チェック
