@@ -453,8 +453,22 @@ public class AccountServlet extends HttpServlet {
 
 		// ③ NULLチェック(問題があれば登録画面へ 例:URLに直接POSTされた等)
 		if (name == null || mail == null || password == null || role == null) {
-			response.sendRedirect(request.getContextPath() + "/accounts?action=new");
-			return;
+			 // 画面全体のエラーメッセージを作成
+		    Map<String, String> errorMessage = new LinkedHashMap<>();
+
+		    errorMessage.put(
+		            "common",
+		            "操作をやり直してください。入力内容が保持されていません。");
+		    // JSPへエラーメッセージを渡す
+		    request.setAttribute("errorMessage", errorMessage);
+		    // 登録用の一時データを削除
+		    removeNewAccount(session);
+		    // S0030へforward
+		    request.getRequestDispatcher(
+		            "/WEB-INF/views/S0030form.jsp")
+		            .forward(request, response);
+
+		    return;
 		}
 
 		try {

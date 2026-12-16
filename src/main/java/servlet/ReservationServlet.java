@@ -914,14 +914,39 @@ public class ReservationServlet extends HttpServlet {
 
 		Reservation reservation = (Reservation) session.getAttribute("newReservation");
 
-		if (reservation == null) {
+	    if (reservation == null) {
 
-			response.sendRedirect(
-					request.getContextPath()
-							+ "/reservations?action=new");
+	        Map<String, String> errorMessage = new LinkedHashMap<>();
 
-			return;
-		}
+	        errorMessage.put(
+	                "common",
+	                "操作をやり直してください。入力内容が保持されていません。");
+
+	        request.setAttribute("errorMessage", errorMessage);
+
+	        try {
+	            ReservationService rs =
+	                    new ReservationService(dataSource);
+
+	            // 会議室一覧を再取得
+	            request.setAttribute("rooms", rs.findAllRooms());
+
+	            // 利用日の初期値を本日に設定
+	            request.setAttribute(
+	                    "reservationDate",
+	                    LocalDate.now().toString());
+
+	        } catch (SQLException e) {
+	            throw new ServletException(e);
+	        }
+
+	        // S0010へ戻してエラー表示
+	        request.getRequestDispatcher(
+	                "/WEB-INF/views/S0010form.jsp")
+	                .forward(request, response);
+
+	        return;
+	    }
 
 		try {
 			ReservationService rs = new ReservationService(dataSource);
