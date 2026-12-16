@@ -23,7 +23,7 @@
 						<label for="mail" class="form-label">メールアドレス</label>
 						<div class="input-group">
 							<span class="input-group-text"><i class="bi bi-envelope"></i></span>
-							<input type="email" name="mail" id="mail" maxlength="100"
+							<input type="email" name="mail" id="mail" 
 								class="form-control" placeholder="taro.yamada@example.com">
 						</div>
 						<c:if test="${not empty errorMessage}">
@@ -35,7 +35,7 @@
 						<label for="password" class="form-label">パスワード</label>
 						<div class="input-group">
 							<span class="input-group-text"><i class="bi bi-lock"></i></span>
-							<input type="password" name="password" id="password" maxlength="30"
+							<input type="password" name="password" id="password" 
 								class="form-control" placeholder="半角英数字８～３０文字">
 						</div>
 						<c:if test="${not empty errorPassword}">
