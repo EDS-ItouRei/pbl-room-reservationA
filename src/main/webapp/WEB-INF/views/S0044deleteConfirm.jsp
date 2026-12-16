@@ -31,11 +31,8 @@
 
 				<!-- エラーメッセージ表示 -->
 				<c:if test="${not empty errormessage}">
-					<div class="alert alert-danger"
-     					role="alert"
-     					style="white-space: pre-line;">
-    						<i class="bi bi-exclamation-circle"></i>
-    						<c:out value="${errormessage}" />
+					<div class="alert alert-danger d-flex align-items-start" role="alert">
+						<i class="bi bi-exclamation-circle mt-1"></i><span style="white-space: pre-line;"><c:out value="${errormessage}" /></span>
 					</div>
 				</c:if>
 
