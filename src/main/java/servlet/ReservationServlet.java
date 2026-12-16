@@ -550,11 +550,12 @@ public class ReservationServlet extends HttpServlet {
 			}
 
 		} catch (NumberFormatException e) {
+		    session.setAttribute("detailError",
+		            "指定された予約が見つかりません。一覧から選び直してください。");
 
-			response.sendRedirect(
-					request.getContextPath()
-							+ "/reservations?action=list");
-			return;
+		    response.sendRedirect(
+		            request.getContextPath() + "/reservations?action=list");
+		    return;
 		}
 
 		try {
@@ -800,7 +801,7 @@ public class ReservationServlet extends HttpServlet {
 				room = rs.findRoomById(
 						Integer.parseInt(roomIdStr));
 
-				if (room == null || room.getActiveFlg()== 0) {
+				if (room == null) {
 
 					errors.put(
 							"roomId",
@@ -1179,21 +1180,7 @@ public class ReservationServlet extends HttpServlet {
 			LocalTime start = null;
 			LocalTime end = null;
 
-			// 会議室ID
-			// 会議室存在チェック
-			if (!errors.containsKey("roomId")) {
-
-			    Room room = rs.findRoomById(roomId);
-
-			    if (room == null) {
-			        errors.put("roomId", "会議室が存在しません。");
-
-			    } else if (room.getActiveFlg() == 0) {
-			        errors.put("roomId",
-			                "指定された会議室は現在利用できません。選択し直してください。");
-			    }
-			}
-
+			
 			// 予約人数
 			if (!errors.containsKey("attendees")) {
 
@@ -1254,51 +1241,59 @@ public class ReservationServlet extends HttpServlet {
 				}
 			}
 
+			// 会議室ID取得
+			if (!errors.containsKey("roomId")) {
+			    try {
+			        roomId = Integer.parseInt(request.getParameter("roomId"));
+			    } catch (NumberFormatException e) {
+			        errors.put("roomId", "会議室を正しく選択してください。");
+			    }
+			}
+
+			// 会議室存在・利用停止チェック
 			Room room = null;
 
-			// 会議室存在チェック
 			if (!errors.containsKey("roomId")) {
 
-				room = rs.findRoomById(roomId);
+			    room = rs.findRoomById(roomId);
 
-				if (room == null || room.getActiveFlg()== 0) {
+			    if (room == null) {
+			        errors.put("roomId",
+			                "指定された会議室が見つかりません。選択し直してください。");
 
-					errors.put(
-							"roomId",
-							"会議室が存在しません。");
-				}
+			    } else if (room.getActiveFlg() == 0) {
+			        errors.put("roomId",
+			                "指定された会議室は現在利用できません。選択し直してください。");
+			    }
 			}
 
 			// 定員チェック
 			if (room != null &&
-					!errors.containsKey("attendees") &&
-					attendees > room.getCapacity()) {
+			        !errors.containsKey("roomId") &&
+			        !errors.containsKey("attendees") &&
+			        attendees > room.getCapacity()) {
 
-				errors.put(
-						"attendees",
-						"利用人数が会議室の定員を超えています。");
+			    errors.put("attendees",
+			            "予約人数が会議室の定員を超えています。");
 			}
 
 			// 重複予約チェック
 			if (room != null &&
-					date != null &&
-					start != null &&
-					end != null &&
-					!errors.containsKey("endTime")) {
+			        !errors.containsKey("roomId") &&
+			        !errors.containsKey("reservationDate") &&
+			        !errors.containsKey("startTime") &&
+			        !errors.containsKey("endTime") &&
+			        date != null &&
+			        start != null &&
+			        end != null) {
 
-				int overlap = rs.isOverlappingExcept(
-						id,
-						roomId,
-						date,
-						start,
-						end);
+			    int overlap = rs.isOverlappingExcept(
+			            id, roomId, date, start, end);
 
-				if (overlap > 0) {
-
-					errors.put(
-							"time",
-							"指定された時間帯は既に予約されています。");
-				}
+			    if (overlap > 0) {
+			        errors.put("startTime",
+			                "指定した時間帯は既に予約が入っています。");
+			    }
 			}
 
 			if (!errors.isEmpty()) {
@@ -1424,28 +1419,53 @@ public class ReservationServlet extends HttpServlet {
 				return;
 			}
 
-			var room = rs.findRoomById(reservation.getRoomId());
+			// 会議室取得
+			Room room = rs.findRoomById(reservation.getRoomId());
 
-			if (room == null ||
-					reservation.getAttendees() > room.getCapacity()) {
+			Map<String, String> errors = new LinkedHashMap<>();
 
-				throw new ValidationException(
-						"会議室または利用人数を確認してください。");
+			// 会議室存在チェック
+			if (room == null) {
+			    errors.put("roomId",
+			            "指定された会議室が見つかりません。選択し直してください。");
+
+			// 利用停止チェック
+			} else if (room.getActiveFlg() == 0) {
+			    errors.put("roomId",
+			            "指定された会議室は現在利用できません。選択し直してください。");
 			}
 
-			int overlap = rs.isOverlappingExcept(
-					reservation.getReservationId(),
-					reservation.getRoomId(),
-					reservation.getReservationDate(),
-					reservation.getStartTime(),
-					reservation.getEndTime());
+			// 定員チェック
+			if (room != null &&
+			        !errors.containsKey("roomId") &&
+			        reservation.getAttendees() > room.getCapacity()) {
 
-			if (overlap > 0) {
-
-				throw new ValidationException(
-						"指定された時間帯は既に予約されています。");
+			    errors.put("attendees",
+			            "予約人数が会議室の定員を超えています。");
 			}
 
+			// 重複予約チェック
+			if (room != null && !errors.containsKey("roomId")) {
+
+			    int overlap = rs.isOverlappingExcept(
+			            reservation.getReservationId(),
+			            reservation.getRoomId(),
+			            reservation.getReservationDate(),
+			            reservation.getStartTime(),
+			            reservation.getEndTime());
+
+			    if (overlap > 0) {
+			        errors.put("startTime",
+			                "指定した時間帯は既に予約が入っています。");
+			    }
+			}
+
+			// エラーがあればS0023へ戻る
+			if (!errors.isEmpty()) {
+			    throw new ValidationException(errors);
+			}
+
+			// データベース更新
 			rs.updateReservation(reservation);
 
 			session.removeAttribute("editReservation");
@@ -1574,11 +1594,12 @@ public class ReservationServlet extends HttpServlet {
 
 		} catch (NumberFormatException e) {
 
-			response.sendRedirect(
-					request.getContextPath()
-							+ "/reservations?action=list");
+			session.setAttribute("detailError",
+		            "指定された予約が見つかりません。一覧から選び直してください。");
 
-			return;
+		    response.sendRedirect(
+		            request.getContextPath() + "/reservations?action=list");
+		    return;
 		}
 
 		try {
