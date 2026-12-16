@@ -1155,18 +1155,18 @@ public class ReservationServlet extends HttpServlet {
 			LocalTime end = null;
 
 			// 会議室ID
+			// 会議室存在チェック
 			if (!errors.containsKey("roomId")) {
 
-				try {
-					roomId = Integer.parseInt(
-							request.getParameter("roomId"));
+			    Room room = rs.findRoomById(roomId);
 
-				} catch (NumberFormatException | NullPointerException e) {
+			    if (room == null) {
+			        errors.put("roomId", "会議室が存在しません。");
 
-					errors.put(
-							"roomId",
-							"会議室を正しく選択してください。");
-				}
+			    } else if (room.getActiveFlg() == 0) {
+			        errors.put("roomId",
+			                "指定された会議室は現在利用できません。選択し直してください。");
+			    }
 			}
 
 			// 予約人数
@@ -1236,7 +1236,7 @@ public class ReservationServlet extends HttpServlet {
 
 				room = rs.findRoomById(roomId);
 
-				if (room == null) {
+				if (room == null || room.getActiveFlg()== 0) {
 
 					errors.put(
 							"roomId",
