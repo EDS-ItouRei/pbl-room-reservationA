@@ -25,7 +25,7 @@
 			
 			<!-- 追加内容 -->
 <c:if test="${not empty errorMessage.common}">
-<p style="color: red;"><c:out value="${errorMessage.common}"/></p>
+<p class="error"><c:out value="${errorMessage.common}"/></p>
 </c:if>
 
 			<!-- ===== 右：登録フォーム ===== -->
