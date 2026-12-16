@@ -356,5 +356,35 @@ public class ValidationException extends Exception {
 		return error;
 
 	}
+	
+	//C0010 ログイン　入力チェック
+	public static Map<String, String> validateLogin(String mail, String password) {
+
+		Map<String, String> errors = new LinkedHashMap<>();
+
+		// 1-3 未入力チェック
+		if (mail == null || mail.isBlank()) {
+			errors.put("mail", "メールアドレスを入力してください。");
+		}
+		// 1-4 形式チェック
+		else if (!mail.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+			errors.put("mail", "メールアドレスを正しく入力してください。");
+		}
+		// 1-5 桁数チェック（100文字超）
+		else if (mail.length() > 100) {
+			errors.put("mail", "メールアドレスは100文字以内で入力してください。");
+		}
+
+		// 1-7 未入力チェック
+		if (password == null || password.isBlank()) {
+			errors.put("password", "パスワードを入力してください。");
+		}
+		// 1-8 桁数チェック（8～30文字）
+		else if (password.length() < 8 || password.length() > 30) {
+			errors.put("password", "パスワードは8〜30文字で入力してください。");
+		}
+
+		return errors;
+	}
 
 }

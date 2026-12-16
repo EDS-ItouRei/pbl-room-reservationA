@@ -2,6 +2,7 @@ package servlet;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.Map;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -14,6 +15,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import exception.ValidationException;
 import model.Account;
 import service.AccountService;
 
@@ -55,30 +57,20 @@ public class LoginServlet extends HttpServlet {
 
 		String mail = request.getParameter("mail");
 		String password = request.getParameter("password");
-
-		// メールアドレス未入力チェック
-		if (mail == null || mail.isBlank()) {
-			request.setAttribute("errorMessage", "メールアドレスを入力してください。");
+		
+		//ログイン入力チェック	
+		
+		Map<String,String> errors = ValidationException.validateLogin(mail, password);
+		
+		if(!errors.isEmpty()) {
+			request.setAttribute("errorMessage", errors.get("mail"));
+			request.setAttribute("errorPassword", errors.get("password"));
+			
 			request.getRequestDispatcher("/WEB-INF/views/C0010login.jsp")
 					.forward(request, response);
 			return;
 		}
 
-		// メールアドレス形式チェック
-		if (!mail.matches("^[^@\\s]+@[^@.\\s]+\\.[^@.\\s]+$")) {
-			request.setAttribute("errorMessage", "メールアドレスを正しく入力してください。");
-			request.getRequestDispatcher("/WEB-INF/views/C0010login.jsp")
-					.forward(request, response);
-			return;
-		}
-
-		// パスワード未入力チェック
-		if (password == null || password.isBlank()) {
-			request.setAttribute("errorPassword", "パスワードを入力してください。");
-			request.getRequestDispatcher("/WEB-INF/views/C0010login.jsp")
-					.forward(request, response);
-			return;
-		}
 
 		try {
 			//サービスクラスのインスタンス化を行う

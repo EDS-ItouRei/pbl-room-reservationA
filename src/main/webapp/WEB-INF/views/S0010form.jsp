@@ -50,9 +50,11 @@
 								<option value="">選択してください</option>
 								<c:forEach var="room" items="${rooms}">
 									<option value="${room.roomId}"
-										${roomId == room.roomId ? 'selected' : ''}>
-										<c:out value="${room.roomName}" />（<c:out value="${room.floor}" />・<c:out value="${room.capacity}" />名）
-									</option>
+${not empty errors.roomId
+        ? ''
+        : (room.roomId == roomId ? 'selected' : '')}>
+    <c:out value="${room.roomName}" />
+</option>
 								</c:forEach>
 							</select>
 							<c:if test="${not empty errors.roomId}">
