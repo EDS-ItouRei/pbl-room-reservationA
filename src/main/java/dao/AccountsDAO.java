@@ -80,14 +80,7 @@ public class AccountsDAO {
 			sql.append(" AND role = ?");
 		}
 
-		//		if (role != 99) {
-		//			sql.append(" AND account_id = ?");
-		//		}
-
-		//		if (role != 99) {
-		//			sql.append(" AND account_id = ?");
-		//		}
-
+		
 		sql.append(" ORDER BY account_id asc");
 
 		try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
@@ -106,10 +99,7 @@ public class AccountsDAO {
 				ps.setInt(index++, searchRole);
 			}
 
-			//			if (role != 99) {
-			//				ps.setInt(index++, accountId);
-			//			}
-
+			
 			try (ResultSet rs = ps.executeQuery()) {
 				while (rs.next()) {
 					searchList.add(new Account(rs.getInt("account_id"), rs.getString("name"),

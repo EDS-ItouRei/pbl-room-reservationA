@@ -2,6 +2,7 @@ package servlet;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.HashMap;
@@ -257,7 +258,7 @@ public class ReservationServlet extends HttpServlet {
 				startDate = (prevStart != null && !prevStart.isBlank()) ? LocalDate.parse(prevStart) : null;
 				endDate = (prevEnd != null && !prevEnd.isBlank()) ? LocalDate.parse(prevEnd) : null;
 				accountId = (prevAccountId != null && !prevAccountId.isBlank()) ? Integer.parseInt(prevAccountId) : 0;
-			} catch (Exception ignored) {
+			} catch (NumberFormatException | DateTimeException e1) {
 				roomId = 0;
 				startDate = null;
 				endDate = null;
@@ -807,12 +808,7 @@ public class ReservationServlet extends HttpServlet {
 							"指定された会議室が見つかりません。選択し直してください。");
 				}
 				
-				//Active flag チェック
-			    else if (room.getActiveFlg() == 0) {
-			        errors.put(
-			                "roomId",
-			                "指定された会議室は現在利用できません。選択し直してください。");
-			    }
+				
 			}
 
 			// 定員チェック
@@ -1179,21 +1175,14 @@ public class ReservationServlet extends HttpServlet {
 			LocalTime start = null;
 			LocalTime end = null;
 
-			// 会議室ID
-			// 会議室存在チェック
+			// 会議室ID取得
 			if (!errors.containsKey("roomId")) {
-
-			    Room room = rs.findRoomById(roomId);
-
-			    if (room == null) {
-			        errors.put("roomId", "会議室が存在しません。");
-
-			    } else if (room.getActiveFlg() == 0) {
-			        errors.put("roomId",
-			                "指定された会議室は現在利用できません。選択し直してください。");
+			    try {
+			        roomId = Integer.parseInt(request.getParameter("roomId"));
+			    } catch (NumberFormatException | NullPointerException e) {
+			        errors.put("roomId", "会議室を正しく選択してください。");
 			    }
 			}
-
 			// 予約人数
 			if (!errors.containsKey("attendees")) {
 
@@ -1256,17 +1245,19 @@ public class ReservationServlet extends HttpServlet {
 
 			Room room = null;
 
-			// 会議室存在チェック
+			// 会議室存在・利用停止チェック
 			if (!errors.containsKey("roomId")) {
 
-				room = rs.findRoomById(roomId);
+			    room = rs.findRoomById(roomId);
 
-				if (room == null || room.getActiveFlg()== 0) {
+			    if (room == null) {
+			        errors.put("roomId",
+			                "指定された会議室が見つかりません。選択し直してください。");
 
-					errors.put(
-							"roomId",
-							"会議室が存在しません。");
-				}
+			    } else if (room.getActiveFlg() == 0) {
+			        errors.put("roomId",
+			                "指定された会議室は現在利用できません。選択し直してください。");
+			    }
 			}
 
 			// 定員チェック
@@ -1281,10 +1272,13 @@ public class ReservationServlet extends HttpServlet {
 
 			// 重複予約チェック
 			if (room != null &&
-					date != null &&
-					start != null &&
-					end != null &&
-					!errors.containsKey("endTime")) {
+			        !errors.containsKey("roomId") &&
+			        !errors.containsKey("reservationDate") &&
+			        !errors.containsKey("startTime") &&
+			        !errors.containsKey("endTime") &&
+			        date != null &&
+			        start != null &&
+			        end != null) {
 
 				int overlap = rs.isOverlappingExcept(
 						id,

@@ -137,15 +137,14 @@ public class AccountService {
 			AccountsDAO dao = new AccountsDAO(conn);
 
 			// 編集対象が存在するか
-			// Account before = dao.findById(...);
-			// null → エラー
+			
 			Account before = dao.findById(after.getAccountId());
 			if (before == null) {
 				return "指定されたアカウントが見つかりません。一覧から選び直してください。";
 			}
 
 			// 1-6：メール重複（自分以外）
-			// dao.countByMailExcept(...) > 0 → エラー
+			
 			if (dao.countByMailExcept(mail, after.getAccountId()) > 0) {
 				return "このメールアドレスは既に登録されています。";
 			}

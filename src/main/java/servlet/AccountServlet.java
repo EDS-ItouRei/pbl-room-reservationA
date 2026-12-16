@@ -181,8 +181,7 @@ public class AccountServlet extends HttpServlet {
 
 			List<Account> accountList = accountService.searchAccounts(name, mail, searchRole);
 
-			//データが存在するかのチェックをしていた！
-			//System.out.println("検索件数：" + accountList.size());
+			
 			if (accountList == null || accountList.isEmpty()) {
 				request.setAttribute("errorMessage", "該当するアカウントがありません。");
 			} else {
@@ -902,7 +901,7 @@ public class AccountServlet extends HttpServlet {
 			response.sendRedirect(request.getContextPath() + "/login");
 			return false;
 		}
-		if (loginAccount.getRole() == 2) { // TODO: Role の定数に置き換え
+		if (loginAccount.getRole() == 2) { 
 			response.sendRedirect(request.getContextPath() + "/dashboard");
 			return false;
 		}

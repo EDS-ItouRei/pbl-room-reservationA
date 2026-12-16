@@ -57,8 +57,7 @@ public class DashboardServlet extends HttpServlet {
 			//	リスト型で変換して、戻り値を渡す！
 			List<ReservationWithNames> c0020List = reservationService.getUpcomingReservations(accountId);
 
-			//System.out.println("取得した件数：" + c0020List.size() + " / ログインID：" + accountId);
-
+			
 			if (c0020List == null || c0020List.isEmpty()) {
 				request.setAttribute("schedule", "今後の予定は未定です。");
 			} else {

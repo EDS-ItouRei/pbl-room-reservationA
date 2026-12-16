@@ -50,11 +50,7 @@ public class ReservationsDAO {
 				+ " WHERE"
 				+ " 1 = 1");
 
-		//入力されている内容だけ条件を追加させていく！
-		//		if (role != 99) {
-		//			sql.append(" and role = ?");
-		//		}
-
+		
 		if (roomId != 0) {
 			sql.append(" and r.room_id = ?");
 		}
@@ -73,13 +69,7 @@ public class ReservationsDAO {
 			sql.append(" and r.account_id = ?");
 		}
 
-		//現在日及び現在時間より後のものを作成する！
-//		sql.append(" AND (");
-//		sql.append("   r.reservation_date > CURRENT_DATE");
-//		sql.append("   OR (r.reservation_date = CURRENT_DATE AND r.end_time > CURRENT_TIME)");
-//		sql.append(" )");
-		//今回追加した部分
-
+		
 		sql.append(" order by r.reservation_date, r.start_time");
 
 		List<ReservationWithNames> reservationList = new ArrayList<>();
@@ -89,9 +79,7 @@ public class ReservationsDAO {
 			//条件を追加した行くために、int indexを作成する！
 			int index = 1;
 
-			//			if (role != 99) {
-			//				ps.setInt(index++, role);
-			//			}
+		
 
 			if (roomId != 0) {
 				ps.setInt(index++, roomId);
@@ -279,7 +267,7 @@ public class ReservationsDAO {
 			}
 		}
 
-		// TODO
+		
 		return 0;
 	}
 
